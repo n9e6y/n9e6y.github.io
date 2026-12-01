@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What learning theory asks · Ch. 1</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0dd999d5-f85f-4412-ba89-895b9a661430" data-domains="n9e6y.com"></script>
+<!-- Class task: Zhang, Mathematical Analysis of ML Algorithms, Ch. 1. Unlisted on purpose: noindex, no SEO tags, not in sitemap.xml or llms.txt.
+     Unpacked from a Claude Design bundle in class-task-ml-prob/; runtime, React and fonts are shared in /demo/lib. -->
+<script>window.__resources = {
+  "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "/demo/lib/react.production.min.js",
+  "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "/demo/lib/react-dom.production.min.js"
+};</script>
+<script src="/demo/lib/dc-runtime.js"></script>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4a7518695.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/9a45f5a593.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/dea7cff2e1.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/49215a3bcc.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4634c3bc1.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4a7518695.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/9a45f5a593.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/dea7cff2e1.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/49215a3bcc.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4634c3bc1.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4a7518695.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/9a45f5a593.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/dea7cff2e1.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/49215a3bcc.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4634c3bc1.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/bc06a1ea50.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/c10faa6c8f.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* symbols2 */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/58bcf4f276.woff2") format('woff2');
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/42a21c981b.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/a27466d069.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/cd5b257811.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/bc06a1ea50.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/c10faa6c8f.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* symbols2 */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/58bcf4f276.woff2") format('woff2');
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/42a21c981b.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/a27466d069.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/cd5b257811.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/bfa32cb5f6.woff") format('woff');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/ec74315715.woff") format('woff');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/e8468204d4.woff") format('woff');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/75838e339d.woff") format('woff');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/8b0f2949a6.woff") format('woff');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/beb2aee2cc.woff") format('woff');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/af3c34856f.woff") format('woff');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/ecb90eaf4c.woff") format('woff');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/72cca4942d.woff") format('woff');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/9347bb964f.woff") format('woff');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/6b5bfd8b4a.woff") format('woff');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'STIX Two Text';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/e937ec255f.woff") format('woff');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+html,body{margin:0;background:#FFFFFF;color:#111111;font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#111111;text-decoration:underline;text-underline-offset:2px}
+a:hover{color:#6B6B6B}
+button{font-family:inherit}
+sub,sup{font-size:0.68em;line-height:0}
+</style>
+</head>
+<body>
+<x-dc>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;background:#FFFFFF;filter:{{ themeFilter }}">
+  <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 48px;padding:26px 40px 20px;border-bottom:1px solid #E6E6E6">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Zhang · Mathematical Analysis of ML Algorithms · Ch. 1</div>
+      <div style="font-size:22px;font-weight:500;letter-spacing:-0.01em">What learning theory asks</div>
+    </div>
+    <nav style="display:flex;flex-wrap:wrap;gap:12px 18px;flex:1 1 620px;max-width:880px">
+      <sc-for list="{{ acts }}" as="a" hint-placeholder-count="6">
+        <div style="display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-width:76px;flex:{{ a.flex }} 1 0">
+          <span style="font:500 10px/1.2 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;text-wrap:balance;color:{{ a.color }}">{{ a.label }}</span>
+          <div style="display:flex;gap:4px">
+            <sc-for list="{{ a.steps }}" as="p" hint-placeholder-count="2">
+              <button sc-camel-on-click="{{ p.go }}" disabled="{{ p.disabled }}" title="{{ p.title }}" style="all:unset;flex:1 1 0;min-width:0;cursor:{{ p.cursor }};border-top:{{ p.border }};padding-top:{{ p.pad }}">
+                <span style="font:500 11px/1 'Geist Mono',monospace;color:{{ p.color }}">{{ p.num }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button data-umami-event="mlt-reset" sc-camel-on-click="{{ reset }}" title="Start over from step 1" style="all:unset;cursor:pointer;padding:8px 12px;font-size:13px;border:1px solid #111111;color:#111111" style-hover="background:#F3F3F3">Reset</button>
+      <button data-umami-event="mlt-theme" sc-camel-on-click="{{ toggleTheme }}" title="Switch light / dark" style="all:unset;cursor:pointer;padding:8px 12px;font-size:13px;border:1px solid #111111;color:#111111" style-hover="background:#F3F3F3">{{ themeLabel }}</button>
+    </div>
+  </header>
+
+  <main style="flex:1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 64px;padding:30px 40px 48px">
+    <section style="flex:1 1 560px;min-width:0;max-width:900px;display:flex;flex-direction:column;gap:30px">
+
+      <sc-if value="{{ showStrip }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:13px/1.4 'Geist Mono',monospace;font-variant-numeric:tabular-nums">
+            <span style="color:#6B6B6B">{{ strip.caption }}</span>
+            <span style="color:#111111">{{ strip.status }}</span>
+          </div>
+          <div sc-camel-on-pointer-down="{{ strip.down }}" sc-camel-on-pointer-move="{{ strip.move }}" sc-camel-on-pointer-up="{{ strip.up }}" sc-camel-on-pointer-cancel="{{ strip.up }}" style="position:relative;touch-action:none;user-select:none;cursor:{{ strip.cursor }}">
+            <svg sc-camel-view-box="0 0 1000 260" style="display:block;width:100%;height:auto;overflow:visible">
+              <path d="M60 60 H960 M60 140 H960" style="fill:none;stroke:#E3E3E3;stroke-width:1.2;stroke-dasharray:2 5"></path>
+              <path d="M60 190 H960 M60 185 V195 M285 185 V195 M510 185 V195 M735 185 V195 M960 185 V195" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+              <rect x="60" y="224" width="900" height="6" style="fill:#A51C30;opacity:0.3"></rect>
+              <path d="M60 140 H510 V60 H960" style="fill:none;stroke:#A51C30;stroke-width:2.5;opacity:{{ strip.truthOp }};transition:opacity 200ms ease"></path>
+              <path d="{{ strip.ghost }}" style="fill:none;stroke:#C8C8C8;stroke-width:1.5"></path>
+              <path d="{{ strip.rule }}" style="fill:none;stroke:#111111;stroke-width:2;opacity:{{ strip.ruleOp }};transition:opacity 200ms ease"></path>
+            </svg>
+            <span style="position:absolute;left:0;top:23%;transform:translateY(-50%);font:12px 'Geist Mono',monospace;color:#6B6B6B">+1</span>
+            <span style="position:absolute;left:0;top:53.8%;transform:translateY(-50%);font:12px 'Geist Mono',monospace;color:#6B6B6B">−1</span>
+            <span style="position:absolute;left:52%;top:15%;font-size:12px;color:#A51C30;white-space:nowrap">true rule (unknown)</span>
+            <span style="position:absolute;left:6%;top:76%;font:11px 'Geist Mono',monospace;color:#6B6B6B">−1</span>
+            <span style="position:absolute;left:28.5%;top:76%;transform:translateX(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">−0.5</span>
+            <span style="position:absolute;left:51%;top:76%;transform:translateX(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">0</span>
+            <span style="position:absolute;left:73.5%;top:76%;transform:translateX(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">0.5</span>
+            <span style="position:absolute;left:96%;top:76%;transform:translateX(-100%);font:11px 'Geist Mono',monospace;color:#6B6B6B">1</span>
+            <span style="position:absolute;left:6%;top:91%;font-size:12px;color:#A51C30;white-space:nowrap">unknown distribution D (uniform on [−1, 1])</span>
+            <span style="position:absolute;right:4%;top:91%;font-size:12px;color:#6B6B6B;white-space:nowrap">X</span>
+            <sc-if value="{{ strip.showHandle }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:13%;height:52%;margin-left:-1px;background:#111111;width:{{ strip.hW }};left:{{ strip.hx }};transition:{{ strip.hTrans }}"></div>
+              <div style="position:absolute;top:13%;width:10px;height:10px;margin:-5px 0 0 -5px;background:#111111;left:{{ strip.hx }};transition:{{ strip.hTrans }}"></div>
+              <div style="position:absolute;top:2%;white-space:nowrap;font:12px 'Geist Mono',monospace;color:#111111;transform:translateX(-50%);left:{{ strip.hx }};transition:{{ strip.hTrans }}">{{ strip.hLabel }}</div>
+            </sc-if>
+            <sc-for list="{{ strip.pts }}" as="p" hint-placeholder-count="40">
+              <div style="position:absolute;width:0;height:0;left:{{ p.l }};top:{{ p.t }};opacity:{{ p.op }};transition:opacity 200ms ease">
+                <div style="position:absolute;left:-4.5px;top:-4.5px;width:9px;height:9px;border-radius:50%;border:1.5px solid #111111;background-color:{{ p.bg }}"></div>
+                <div style="position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:1px solid {{ p.ring }};transition:border-color 200ms ease"></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showBars }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font:13px/1.4 'Geist Mono',monospace;color:#6B6B6B">Training error (black) and test error (red) on this training set</div>
+          <div style="position:relative;display:flex;justify-content:space-around;gap:16px;padding:0 0 0 40px">
+            <div style="position:absolute;left:40px;right:0;top:0;height:1px;background:#EEEEEE"></div>
+            <div style="position:absolute;left:40px;right:0;top:66.7px;height:1px;background:#EEEEEE"></div>
+            <div style="position:absolute;left:40px;right:0;top:133.3px;height:1px;background:#EEEEEE"></div>
+            <div style="position:absolute;left:40px;right:0;top:200px;height:1px;background:#111111"></div>
+            <span style="position:absolute;left:0;top:-6px;font:11px 'Geist Mono',monospace;color:#6B6B6B">60%</span>
+            <span style="position:absolute;left:0;top:61px;font:11px 'Geist Mono',monospace;color:#6B6B6B">40%</span>
+            <span style="position:absolute;left:0;top:127px;font:11px 'Geist Mono',monospace;color:#6B6B6B">20%</span>
+            <span style="position:absolute;left:0;top:194px;font:11px 'Geist Mono',monospace;color:#6B6B6B">0</span>
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="3">
+              <button sc-camel-on-click="{{ b.select }}" style="all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:{{ b.op }};transition:opacity 200ms ease">
+                <div style="display:flex;align-items:flex-end;gap:6px;height:200px">
+                  <div style="position:relative;width:46px;height:100%">
+                    <div style="position:absolute;left:0;right:0;bottom:0;background:#111111;height:{{ b.trainH }};transition:height 200ms ease"></div>
+                    <div style="position:absolute;left:0;right:0;background-image:repeating-linear-gradient(135deg, #111111 0px, #111111 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 6px);bottom:{{ b.hatchB }};height:{{ b.hatchH }};transition:height 200ms ease, bottom 200ms ease"></div>
+                  </div>
+                  <div style="position:relative;width:46px;height:100%">
+                    <div style="position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font:14px 'Geist Mono',monospace;color:#A51C30;height:{{ b.testH }};background-color:{{ b.testBg }};border:{{ b.testBd }};transition:height 200ms ease">{{ b.q }}</div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center">
+                  <span style="font-size:14px;font-weight:{{ b.weight }};color:#111111;border-bottom:{{ b.under }};padding-bottom:2px">{{ b.label }}</span>
+                  <span style="font-size:12px;color:#6B6B6B">{{ b.sub }}</span>
+                  <span style="font:12px 'Geist Mono',monospace;color:#111111">{{ b.trainTxt }}</span>
+                  <span style="font:12px 'Geist Mono',monospace;color:#A51C30">{{ b.testTxt }}</span>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showCx }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:13px/1.4 'Geist Mono',monospace">
+            <span style="color:#6B6B6B">{{ cx.caption }}</span>
+            <span style="display:flex;gap:16px"><span style="color:#111111">— training</span><span style="color:#A51C30">— test</span></span>
+          </div>
+          <div style="position:relative">
+            <svg sc-camel-view-box="0 0 1000 360" style="display:block;width:100%;height:auto;overflow:visible">
+              <defs><pattern id="hcx" width="7" height="7" sc-camel-pattern-units="userSpaceOnUse" sc-camel-pattern-transform="rotate(45)"><path d="M0 0 V7" style="stroke:#111111;stroke-width:1.2"></path></pattern></defs>
+              <path d="M80 40 H960 M80 133.3 H960 M80 226.7 H960" style="fill:none;stroke:#EEEEEE;stroke-width:1.2"></path>
+              <path d="M80 320 H960" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+              <path d="{{ cx.divider }}" style="fill:none;stroke:#9A9A9A;stroke-width:1.2;stroke-dasharray:4 5"></path>
+              <path d="{{ cx.gap }}" style="fill:url(#hcx);stroke:none"></path>
+              <path d="{{ cx.cur }}" style="fill:none;stroke:#111111;stroke-width:1.2;stroke-dasharray:2 4"></path>
+              <path d="{{ cx.train }}" style="fill:none;stroke:#111111;stroke-width:2.2"></path>
+              <path d="{{ cx.test }}" style="fill:none;stroke:#A51C30;stroke-width:2.2"></path>
+              <path d="{{ cx.extTrain }}" style="fill:none;stroke:#111111;stroke-width:2.2;stroke-dasharray:7 6"></path>
+              <path d="{{ cx.extTest }}" style="fill:none;stroke:#A51C30;stroke-width:2.2;stroke-dasharray:7 6"></path>
+              <path d="{{ cx.trainDots }}" style="fill:#111111"></path>
+              <path d="{{ cx.testDots }}" style="fill:#A51C30"></path>
+            </svg>
+            <span style="position:absolute;left:0;top:11.1%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">60%</span>
+            <span style="position:absolute;left:0;top:37%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">40%</span>
+            <span style="position:absolute;left:0;top:63%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">20%</span>
+            <span style="position:absolute;left:0;top:88.9%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">0</span>
+            <span style="position:absolute;left:8%;top:0;font-size:12px;color:#6B6B6B;white-space:nowrap">← high bias / low variance</span>
+            <span style="position:absolute;top:0;font-size:12px;color:#6B6B6B;white-space:nowrap;transform:translateX(-100%);left:{{ cx.rightL }}">low bias / high variance →</span>
+            <sc-if value="{{ cx.modern }}" hint-placeholder-val="{{ false }}">
+              <span style="position:absolute;top:0;font-size:12px;color:#111111;white-space:nowrap;left:{{ cx.modernL }}">modern regime: active research</span>
+              <span style="position:absolute;top:5%;font-size:11px;color:#6B6B6B;white-space:nowrap;left:{{ cx.modernL }}">schematic, not simulated</span>
+            </sc-if>
+            <sc-if value="{{ cx.sweet }}" hint-placeholder-val="{{ false }}">
+              <span style="position:absolute;white-space:nowrap;font-size:12px;color:#A51C30;transform:translate(-50%,-100%);left:{{ cx.sweetL }};top:{{ cx.sweetT }}">sweet spot ↓</span>
+            </sc-if>
+            <sc-for list="{{ cx.xl }}" as="x" hint-placeholder-count="8">
+              <span style="position:absolute;top:92%;transform:translateX(-50%);font:11px 'Geist Mono',monospace;white-space:nowrap;left:{{ x.l }};color:{{ x.color }}">{{ x.t }}</span>
+            </sc-for>
+          </div>
+          <div style="font-size:12px;color:#6B6B6B;padding-left:8%">Model complexity: number of breakpoints allowed in the rule</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showHist }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:13px/1.4 'Geist Mono',monospace;font-variant-numeric:tabular-nums">
+            <span style="color:#6B6B6B">{{ hist.caption }}</span>
+            <span style="color:#111111">{{ hist.status }}</span>
+          </div>
+          <div style="position:relative;height:230px;margin-top:26px;border-bottom:1px solid #111111">
+            <div style="position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px">
+              <sc-for list="{{ hist.bins }}" as="b" hint-placeholder-count="45">
+                <div style="flex:1 1 0;background-color:#FFFFFF;border:1px solid {{ b.bd }};border-bottom:0;height:{{ b.h }};background-image:{{ b.bg }};opacity:{{ b.op }};transition:height 200ms ease, opacity 200ms ease"></div>
+              </sc-for>
+            </div>
+            <div style="position:absolute;top:0;bottom:0;width:1px;background:#C8C8C8;left:{{ hist.zero }}"></div>
+            <div style="position:absolute;top:-10px;bottom:0;margin-left:-1px;background:#111111;left:{{ hist.epsL }};width:{{ hist.epsW }}"></div>
+            <div style="position:absolute;top:-30px;white-space:nowrap;font:12px 'Geist Mono',monospace;color:#111111;transform:translateX(-50%);left:{{ hist.epsL }}">{{ hist.epsLabel }}</div>
+            <sc-if value="{{ hist.empty }}" hint-placeholder-val="{{ true }}">
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#6B6B6B">Press “Draw 500 training sets” to build the histogram.</div>
+            </sc-if>
+          </div>
+          <div style="position:relative;height:16px">
+            <sc-for list="{{ hist.xl }}" as="x" hint-placeholder-count="5">
+              <span style="position:absolute;top:0;transform:translateX(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B;left:{{ x.l }}">{{ x.t }}</span>
+            </sc-for>
+          </div>
+          <div style="font-size:12px;color:#6B6B6B">Gap = <span style="color:#A51C30">test error</span> − training error, one bar of the histogram per 0.02. Hatched: the tail beyond ε.</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showOr }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:26px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font:13px/1.4 'Geist Mono',monospace;color:#6B6B6B">Test error of ŵ against training size (average over 300 training sets)</div>
+            <div style="position:relative">
+              <svg sc-camel-view-box="0 0 1000 260" style="display:block;width:100%;height:auto;overflow:visible">
+                <defs><pattern id="hor" width="7" height="7" sc-camel-pattern-units="userSpaceOnUse" sc-camel-pattern-transform="rotate(45)"><path d="M0 0 V7" style="stroke:#111111;stroke-width:1.2"></path></pattern></defs>
+                <path d="M80 30 H960 M80 130 H960" style="fill:none;stroke:#EEEEEE;stroke-width:1.2"></path>
+                <path d="M80 230 H960" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+                <path d="{{ or.gap }}" style="fill:url(#hor);stroke:none;opacity:{{ or.gapOp }}"></path>
+                <path d="{{ or.inf }}" style="fill:none;stroke:#A51C30;stroke-width:2;stroke-dasharray:7 6;opacity:{{ or.infOp }}"></path>
+                <path d="{{ or.test }}" style="fill:none;stroke:#A51C30;stroke-width:2.2;opacity:{{ or.testOp }}"></path>
+                <path d="{{ or.testDots }}" style="fill:#A51C30;opacity:{{ or.testOp }}"></path>
+                <path d="{{ or.cur }}" style="fill:none;stroke:#111111;stroke-width:1.2;stroke-dasharray:2 4"></path>
+              </svg>
+              <span style="position:absolute;left:0;top:11.5%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">50%</span>
+              <span style="position:absolute;left:0;top:50%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">25%</span>
+              <span style="position:absolute;left:0;top:88.5%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">0</span>
+              <span style="position:absolute;right:4%;white-space:nowrap;font-size:12px;color:#A51C30;transform:translateY(40%);top:{{ or.infT }}">best in class: inf over w of test error</span>
+              <sc-for list="{{ or.xl }}" as="x" hint-placeholder-count="8">
+                <span style="position:absolute;top:92%;transform:translateX(-50%);font:11px 'Geist Mono',monospace;left:{{ x.l }};color:{{ x.color }}">{{ x.t }}</span>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font:13px/1.4 'Geist Mono',monospace;color:#6B6B6B">εₙ(δ): excess test error that ŵ stays under with probability 1 − δ</div>
+            <div style="position:relative">
+              <svg sc-camel-view-box="0 0 1000 200" style="display:block;width:100%;height:auto;overflow:visible">
+                <path d="M80 175 H960" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+                <path d="{{ or.eps }}" style="fill:none;stroke:#111111;stroke-width:2.2;opacity:{{ or.epsOp }}"></path>
+                <path d="{{ or.epsDots }}" style="fill:#111111;opacity:{{ or.epsOp }}"></path>
+                <path d="{{ or.cur2 }}" style="fill:none;stroke:#111111;stroke-width:1.2;stroke-dasharray:2 4"></path>
+              </svg>
+              <span style="position:absolute;left:0;top:12.5%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">{{ or.maxE }}</span>
+              <span style="position:absolute;left:0;top:87.5%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">0</span>
+              <span style="position:absolute;top:92%;left:96%;transform:translateX(-100%);font:11px 'Geist Mono',monospace;color:#6B6B6B">n →</span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showOn }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:13px/1.4 'Geist Mono',monospace;font-variant-numeric:tabular-nums">
+              <span style="color:#6B6B6B">Daily log-return (%) · tick = prediction · square = outcome</span>
+              <span style="color:#111111">{{ on.dayTxt }}</span>
+            </div>
+            <div style="position:relative">
+              <svg sc-camel-view-box="0 0 1000 220" style="display:block;width:100%;height:auto;overflow:visible">
+                <path d="M60 110 H960" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+                <path d="M60 15 H960 M60 205 H960" style="fill:none;stroke:#EEEEEE;stroke-width:1.2"></path>
+                <path d="{{ on.today }}" style="fill:none;stroke:#9A9A9A;stroke-width:1.2;stroke-dasharray:2 4"></path>
+                <path d="{{ on.errs }}" style="fill:none;stroke:#C8C8C8;stroke-width:1.2"></path>
+                <path d="{{ on.ticks }}" style="fill:none;stroke:#111111;stroke-width:2"></path>
+                <path d="{{ on.outs }}" style="fill:#111111"></path>
+              </svg>
+              <span style="position:absolute;left:0;top:6.8%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">+4</span>
+              <span style="position:absolute;left:0;top:50%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">0</span>
+              <span style="position:absolute;left:0;top:93.2%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">−4</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:13px/1.4 'Geist Mono',monospace">
+              <span style="color:#6B6B6B">Cumulative squared loss</span>
+              <span style="display:flex;gap:16px"><span style="color:#111111">— online learner</span><span style="color:#A51C30">- - best fixed w in hindsight</span></span>
+            </div>
+            <div style="position:relative">
+              <svg sc-camel-view-box="0 0 1000 260" style="display:block;width:100%;height:auto;overflow:visible">
+                <defs><pattern id="hon" width="7" height="7" sc-camel-pattern-units="userSpaceOnUse" sc-camel-pattern-transform="rotate(45)"><path d="M0 0 V7" style="stroke:#111111;stroke-width:1.2"></path></pattern></defs>
+                <path d="M60 240 H960" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+                <path d="M60 20 H960 M60 130 H960" style="fill:none;stroke:#EEEEEE;stroke-width:1.2"></path>
+                <path d="{{ on.gap }}" style="fill:url(#hon);stroke:none;opacity:{{ on.gapOp }}"></path>
+                <path d="{{ on.best }}" style="fill:none;stroke:#A51C30;stroke-width:2;stroke-dasharray:7 6;opacity:{{ on.bestOp }}"></path>
+                <path d="{{ on.online }}" style="fill:none;stroke:#111111;stroke-width:2.2;opacity:{{ on.onlineOp }}"></path>
+              </svg>
+              <span style="position:absolute;left:0;top:7.7%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">{{ on.maxC }}</span>
+              <span style="position:absolute;left:0;top:92.3%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">0</span>
+              <span style="position:absolute;white-space:nowrap;font:12px 'Geist Mono',monospace;color:#111111;transform:translate(-100%,-50%);left:{{ on.regL }};top:{{ on.regT }};background:#FFFFFF;padding:2px 4px">{{ on.regTxt }}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font:13px/1.4 'Geist Mono',monospace;color:#6B6B6B">Average regret ε_T / T</div>
+            <div style="position:relative">
+              <svg sc-camel-view-box="0 0 1000 130" style="display:block;width:100%;height:auto;overflow:visible">
+                <path d="M60 120 H960" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+                <path d="{{ on.avg }}" style="fill:none;stroke:#111111;stroke-width:2"></path>
+              </svg>
+              <span style="position:absolute;left:0;top:7.7%;transform:translateY(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">{{ on.maxA }}</span>
+              <span style="position:absolute;right:4%;top:100%;font:11px 'Geist Mono',monospace;color:#6B6B6B">day 200</span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showLs }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;gap:28px 36px;align-items:flex-start">
+          <div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:13px/1.4 'Geist Mono',monospace;font-variant-numeric:tabular-nums">
+              <span style="color:#6B6B6B">{{ ls.caption }}</span>
+              <span style="color:#111111">{{ ls.status }}</span>
+            </div>
+            <div style="position:relative">
+              <svg sc-camel-view-box="0 0 1000 310" style="display:block;width:100%;height:auto;overflow:visible">
+                <path d="M60 250 H960" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+                <path d="{{ ls.minLine }}" style="fill:none;stroke:#9A9A9A;stroke-width:1.2;stroke-dasharray:3 4"></path>
+                <path d="{{ ls.curve }}" style="fill:none;stroke:#111111;stroke-width:2"></path>
+              </svg>
+              <span style="position:absolute;left:6%;top:83%;font:11px 'Geist Mono',monospace;color:#6B6B6B">w = −1</span>
+              <span style="position:absolute;left:51%;top:83%;transform:translateX(-50%);font:11px 'Geist Mono',monospace;color:#6B6B6B">0</span>
+              <span style="position:absolute;left:96%;top:83%;transform:translateX(-100%);font:11px 'Geist Mono',monospace;color:#6B6B6B">1</span>
+              <span style="position:absolute;top:2%;white-space:nowrap;font-size:12px;color:#6B6B6B;transform:translateX(-50%);left:{{ ls.minL }}">lowest training loss</span>
+              <sc-for list="{{ ls.pts }}" as="p" hint-placeholder-count="30">
+                <div style="position:absolute;top:95%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;border:1.2px solid #111111;left:{{ p.l }};background-color:{{ p.bg }}"></div>
+              </sc-for>
+              <sc-for list="{{ ls.balls }}" as="b" hint-placeholder-count="0">
+                <div style="position:absolute;width:11px;height:11px;margin:-11px 0 0 -5.5px;background:#111111;border:1.5px solid #FFFFFF;transform:rotate(45deg);left:{{ b.l }};top:{{ b.t }}"></div>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;color:#6B6B6B">Bottom row: the 30 training points the loss is computed on. Diamonds: gradient-descent runs.</div>
+          </div>
+          <sc-if value="{{ ls.sparse }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:0 1 240px;display:flex;flex-direction:column;gap:12px;padding-left:24px;border-left:1px solid #E6E6E6">
+              <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Aside · sparse learning</span>
+              <svg sc-camel-view-box="0 0 200 200" style="width:200px;height:200px;display:block">
+                <path d="M100 40 L160 100 L100 160 L40 100 Z" style="fill:none;stroke:#111111;stroke-width:1.2"></path>
+                <path d="M40 100 H160 M100 40 V160" style="fill:none;stroke:#111111;stroke-width:4"></path>
+                <path d="M15 100 H185 M100 15 V185" style="fill:none;stroke:#C8C8C8;stroke-width:1"></path>
+              </svg>
+              <div style="font-size:13px;line-height:1.5;color:#3D3D3D">Thick cross: weights with at most one nonzero entry, ‖w‖₀ ≤ 1. Counting nonzeros is not convex.</div>
+              <div style="font-size:13px;line-height:1.5;color:#3D3D3D">Diamond: its convex hull, ‖w‖₁ ≤ 1. Replacing L0 with L1 is the convex relaxation behind the Lasso.</div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showMap }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:18px;border-top:1px solid #E6E6E6">
+          <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Map of the book · each chapter links to the step that motivated it</span>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px 40px">
+            <sc-for list="{{ book }}" as="bp" hint-placeholder-count="2">
+              <div style="display:flex;flex-direction:column">
+                <div style="font-size:14px;font-weight:500;padding-bottom:8px;border-bottom:1px solid #111111">{{ bp.title }}</div>
+                <sc-for list="{{ bp.ch }}" as="c" hint-placeholder-count="6">
+                  <button sc-camel-on-click="{{ c.go }}" style="all:unset;cursor:pointer;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:7px 4px;border-bottom:1px solid #EEEEEE;font-size:13px;line-height:1.35" style-hover="background:#F5F5F5">
+                    <span style="font:12px 'Geist Mono',monospace;color:#6B6B6B">{{ c.num }}</span>
+                    <span style="color:#111111">{{ c.title }}</span>
+                    <span style="font:11px 'Geist Mono',monospace;color:#6B6B6B;white-space:nowrap">{{ c.link }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px 24px;padding-top:16px;border-top:1px solid #E6E6E6;font-size:12px;color:#111111">
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:9px;height:9px;border-radius:50%;background:#111111;border:1.5px solid #111111"></span>Y = +1</span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:9px;height:9px;border-radius:50%;background:#FFFFFF;border:1.5px solid #111111"></span>Y = −1</span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:50%;border:1px solid #111111;display:flex;align-items:center;justify-content:center"><span style="width:6px;height:6px;border-radius:50%;background:#111111"></span></span>misclassified</span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:2px;background:#111111"></span>observed</span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:2px;background:#A51C30"></span>unobservable (truth, test error)</span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:2px;height:12px;background:#1F4FA6"></span>your guess</span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:12px;background-image:repeating-linear-gradient(135deg, #111111 0px, #111111 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 5px)"></span>gap between seen and true</span>
+      </div>
+    </section>
+
+    <aside style="flex:0 1 390px;min-width:300px;display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font:500 11px/1.3 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">{{ stepLabel }}</span>
+        <h1 style="margin:0;font-size:25px;line-height:1.22;font-weight:500;letter-spacing:-0.015em;text-wrap:balance">{{ headline }}</h1>
+        <p style="margin:0;font-size:15px;line-height:1.5;color:#4A4A4A;text-wrap:pretty">{{ body }}</p>
+      </div>
+
+      <sc-for list="{{ segs }}" as="g" hint-placeholder-count="0">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:13px;color:#4A4A4A">{{ g.label }}</span>
+          <div style="display:flex;border:1px solid #111111">
+            <sc-for list="{{ g.opts }}" as="o" hint-placeholder-count="3">
+              <button sc-camel-on-click="{{ o.on }}" style="all:unset;cursor:pointer;flex:1 1 0;text-align:center;padding:9px 6px;font-size:13px;line-height:1.2;background-color:{{ o.bg }};color:{{ o.fg }};border-left:{{ o.bl }}">{{ o.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+
+      <sc-if value="{{ hasSliders }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <sc-for list="{{ sliders }}" as="s" hint-placeholder-count="1">
+            <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin:0 -14px;border:1px solid {{ s.frame }};background-color:{{ s.bgc }};transition:background-color 150ms ease, border-color 150ms ease">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+                <div style="display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap">
+                  <span style="font-size:14px;font-weight:500;color:{{ s.labelColor }}">{{ s.label }}</span>
+                  <span style="font:italic 15px 'STIX Two Text',serif;color:#6B6B6B">{{ s.term }}</span>
+                  <span style="font:11px 'Geist Mono',monospace;color:#6B6B6B">{{ s.stateText }}</span>
+                </div>
+                <span style="font:13px/1 'Geist Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap;color:{{ s.valColor }}">{{ s.val }}</span>
+              </div>
+              <div role="slider" aria-label="{{ s.label }}" sc-camel-tab-index="{{ s.tab }}" sc-camel-on-pointer-down="{{ s.down }}" sc-camel-on-pointer-move="{{ s.move }}" sc-camel-on-pointer-up="{{ s.up }}" sc-camel-on-pointer-cancel="{{ s.up }}" sc-camel-on-key-down="{{ s.keydown }}" style="position:relative;height:24px;touch-action:none;outline:none;cursor:{{ s.cursor }}">
+                <div style="position:absolute;left:0;right:0;top:12px;height:1px;background:#CFCFCF"></div>
+                <div style="position:absolute;left:0;top:11px;height:3px;background-color:{{ s.color }};width:{{ s.pos }}"></div>
+                <div style="position:absolute;top:5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:1.5px solid {{ s.color }};background-color:{{ s.thumbBg }};left:{{ s.pos }}"></div>
+              </div>
+              <sc-if value="{{ s.showTicks }}" hint-placeholder-val="{{ true }}">
+                <div style="position:relative;height:12px">
+                  <sc-for list="{{ s.ticks }}" as="t" hint-placeholder-count="3">
+                    <span style="position:absolute;top:0;font:11px/1 'Geist Mono',monospace;color:#6B6B6B;white-space:nowrap;left:{{ t.left }};transform:translateX({{ t.shift }})">{{ t.label }}</span>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ s.showLock }}" hint-placeholder-val="{{ false }}">
+                <button sc-camel-on-click="{{ s.onLock }}" style="all:unset;cursor:pointer;align-self:flex-start;margin-top:6px;padding:10px 16px;font-size:14px;font-weight:500;border:1px solid #111111;background-color:{{ s.lockBg }};color:{{ s.lockFg }}">{{ s.lockLabel }}</button>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ hasActions }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ actions }}" as="a" hint-placeholder-count="1">
+            <button sc-camel-on-click="{{ a.on }}" disabled="{{ a.disabled }}" style="all:unset;padding:10px 16px;font-size:14px;font-weight:500;cursor:{{ a.cursor }};background-color:{{ a.bg }};color:{{ a.fg }};border:1px solid {{ a.bd }}">{{ a.label }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ cmp.show }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Your guess vs. the truth</span>
+          <div style="position:relative;height:76px;margin:0 4px">
+            <div style="position:absolute;left:0;right:0;top:38px;height:1px;background:#111111"></div>
+            <div style="position:absolute;top:33px;height:11px;background-image:repeating-linear-gradient(135deg, #111111 0px, #111111 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 5px);left:{{ cmp.gapL }};width:{{ cmp.gapW }}"></div>
+            <div style="position:absolute;top:24px;width:2px;height:28px;margin-left:-1px;background:#1F4FA6;left:{{ cmp.gPos }}"></div>
+            <div style="position:absolute;top:0;white-space:nowrap;font:12px/1.4 'Geist Mono',monospace;color:#1F4FA6;left:{{ cmp.gPos }};transform:translateX({{ cmp.gShift }})">{{ cmp.gLabel }}</div>
+            <div style="position:absolute;top:24px;width:2px;height:28px;margin-left:-1px;background:#A51C30;left:{{ cmp.tPos }}"></div>
+            <div style="position:absolute;top:56px;white-space:nowrap;font:12px/1.4 'Geist Mono',monospace;color:#A51C30;left:{{ cmp.tPos }};transform:translateX({{ cmp.tShift }})">{{ cmp.tLabel }}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font:11px/1 'Geist Mono',monospace;color:#6B6B6B"><span>{{ cmp.lo }}</span><span>{{ cmp.hi }}</span></div>
+          <span style="font-size:13px;line-height:1.45;color:#4A4A4A">{{ cmp.note }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ hasReadouts }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column">
+          <sc-for list="{{ readouts }}" as="r" hint-placeholder-count="2">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 6px;margin:0 -6px;border-top:1px solid #EEEEEE;background-color:{{ r.bg }};transition:background-color 150ms ease">
+              <span style="font-size:13px;color:#4A4A4A">{{ r.k }}</span>
+              <span style="font:13px/1.3 'Geist Mono',monospace;font-variant-numeric:tabular-nums;text-align:right;color:{{ r.color }}">{{ r.v }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showEq1 }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid #E6E6E6">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Empirical risk minimization</span><span style="font:12px 'Geist Mono',monospace;color:#6B6B6B">(1.1)</span></div>
+          <div sc-camel-on-mouse-leave="{{ unhover }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font:italic 20px/1.3 'STIX Two Text',serif;color:#111111">
+            <span sc-camel-on-mouse-over="{{ hov.wh }}" style="padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.wh }}">ŵ</span>
+            <span style="font-style:normal">=</span>
+            <span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-style:normal">arg min<span sc-camel-on-mouse-over="{{ hov.w }}" style="font-style:italic;font-size:14px;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.w }}">w</span></span>
+            <span sc-camel-on-mouse-over="{{ hov.sum }}" style="display:inline-flex;align-items:center;gap:2px;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.sum }}">
+              <span style="display:inline-flex;flex-direction:column;align-items:center;line-height:.95;font-style:normal"><span style="font-size:12px;font-style:italic">n</span><span style="font-size:26px">Σ</span><span style="font-size:12px"><i>i</i>=1</span></span>
+              <span>L(f(<span sc-camel-on-mouse-over="{{ hov.w }}" style="padding:0 2px;background-color:{{ eq.w }}">w</span>, <span sc-camel-on-mouse-over="{{ hov.xy }}" style="padding:0 2px;background-color:{{ eq.xy }}">X<sub>i</sub></span>), <span sc-camel-on-mouse-over="{{ hov.xy }}" style="padding:0 2px;background-color:{{ eq.xy }}">Y<sub>i</sub></span>)</span>
+            </span>
+          </div>
+          <span style="font-size:12px;color:#6B6B6B">Hover a symbol to find it in the picture. The sum counts the ringed points.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showEq2 }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid #E6E6E6">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Generalization bound</span><span style="font:12px 'Geist Mono',monospace;color:#6B6B6B">(1.2)</span></div>
+          <div sc-camel-on-mouse-leave="{{ unhover }}" style="display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:14px;line-height:1.5;color:#3D3D3D">With probability at least <span sc-camel-on-mouse-over="{{ hov.conf }}" style="font:italic 16px 'STIX Two Text',serif;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.conf }}">1 − δ</span> over the random training set,</div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font:italic 18px/1.3 'STIX Two Text',serif;color:#111111">
+              <span sc-camel-on-mouse-over="{{ hov.test }}" style="color:#A51C30;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.test }}">𝔼<sub>D</sub> L(f(ŵ, X), Y)</span>
+              <span style="font-style:normal">≤</span>
+              <span sc-camel-on-mouse-over="{{ hov.train }}" style="display:inline-flex;align-items:center;gap:3px;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.train }}"><span style="display:inline-flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.1;font-style:normal"><span>1</span><span style="border-top:1px solid #111111;padding:0 2px"><i>n</i></span></span><span style="font-style:normal;font-size:22px">Σ</span><span>L(f(ŵ, X<sub>i</sub>), Y<sub>i</sub>)</span></span>
+              <span style="font-style:normal">+</span>
+              <span sc-camel-on-mouse-over="{{ hov.eps }}" style="padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.eps }}">ε<sub>n</sub>(<span sc-camel-on-mouse-over="{{ hov.delta }}" style="padding:0 2px;background-color:{{ eq.delta }}">δ</span>)</span>
+            </div>
+          </div>
+          <span style="font-size:12px;color:#6B6B6B">Red: test error, measured on D. Black: training error, measured on the sample.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showEq3 }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid #E6E6E6">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Oracle inequality</span><span style="font:12px 'Geist Mono',monospace;color:#6B6B6B">(1.3)</span></div>
+          <div sc-camel-on-mouse-leave="{{ unhover }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font:italic 18px/1.3 'STIX Two Text',serif;color:#111111">
+            <span sc-camel-on-mouse-over="{{ hov.test }}" style="color:#A51C30;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.test }}">𝔼<sub>D</sub> L(f(ŵ, X), Y)</span>
+            <span style="font-style:normal">≤</span>
+            <span sc-camel-on-mouse-over="{{ hov.inf }}" style="display:inline-flex;align-items:center;gap:4px;color:#A51C30;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.inf }}"><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-style:normal">inf<span style="font-style:italic;font-size:13px">w</span></span>𝔼<sub>D</sub> L(f(w, X), Y)</span>
+            <span style="font-style:normal">+</span>
+            <span sc-camel-on-mouse-over="{{ hov.eps }}" style="padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.eps }}">ε<sub>n</sub>(δ)</span>
+          </div>
+          <span style="font-size:12px;color:#6B6B6B">Holds with probability at least 1 − δ. Both red terms need D, so neither can be computed from data.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showEq4 }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid #E6E6E6">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Regret bound</span><span style="font:12px 'Geist Mono',monospace;color:#6B6B6B">(1.4)</span></div>
+          <div sc-camel-on-mouse-leave="{{ unhover }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font:italic 18px/1.3 'STIX Two Text',serif;color:#111111">
+            <span sc-camel-on-mouse-over="{{ hov.online }}" style="display:inline-flex;align-items:center;gap:2px;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.online }}"><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:.95;font-style:normal"><span style="font-size:12px;font-style:italic">T</span><span style="font-size:24px">Σ</span><span style="font-size:12px"><i>t</i>=1</span></span>L(f(ŵ<sub>t−1</sub>, X<sub>t</sub>), Y<sub>t</sub>)</span>
+            <span style="font-style:normal">≤</span>
+            <span sc-camel-on-mouse-over="{{ hov.best }}" style="display:inline-flex;align-items:center;gap:3px;color:#A51C30;padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.best }}"><span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-style:normal">inf<span style="font-style:italic;font-size:13px">w</span></span><span style="font-style:normal;font-size:22px">Σ</span>L(f(w, X<sub>t</sub>), Y<sub>t</sub>)</span>
+            <span style="font-style:normal">+</span>
+            <span sc-camel-on-mouse-over="{{ hov.reg }}" style="padding:1px 3px;border-bottom:1px dotted #9A9A9A;cursor:default;background-color:{{ eq.reg }}">ε<sub>T</sub></span>
+          </div>
+          <span style="font-size:12px;color:#6B6B6B">Left: the online learner's total loss. Right: the best fixed w, known only in hindsight, plus the regret.</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showSandbox }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Presets</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ presets }}" as="pr" hint-placeholder-count="5">
+              <button sc-camel-on-click="{{ pr.apply }}" style="all:unset;cursor:pointer;padding:8px 12px;font-size:13px;border:1px solid #111111;background-color:{{ pr.bg }};color:{{ pr.fg }}">{{ pr.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showSandboxToggle }}" hint-placeholder-val="{{ false }}">
+        <button data-umami-event="mlt-sandbox" sc-camel-on-click="{{ toggleSandbox }}" style="all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #E6E6E6;border-bottom:1px solid #E6E6E6">
+          <span style="display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:14px;font-weight:500">Sandbox</span>
+            <span style="font-size:12px;color:#6B6B6B">Unlock every control: n, noise, model class, complexity, ε and δ</span>
+          </span>
+          <span style="position:relative;width:36px;height:20px;border:1px solid #111111;border-radius:10px;flex:none;background-color:{{ sw.bg }};transition:background-color 200ms ease">
+            <span style="position:absolute;top:2px;width:14px;height:14px;border-radius:50%;left:{{ sw.left }};background-color:{{ sw.knob }};transition:left 200ms ease"></span>
+          </span>
+        </button>
+      </sc-if>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px">
+        <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+          <button data-umami-event="mlt-back" sc-camel-on-click="{{ back }}" style="all:unset;cursor:pointer;padding:11px 16px;font-size:14px;border:1px solid #111111;color:#111111" style-hover="background:#F3F3F3">Back</button>
+        </sc-if>
+        <span></span>
+        <sc-if value="{{ showNext }}" hint-placeholder-val="{{ true }}">
+          <button data-umami-event="mlt-next" sc-camel-on-click="{{ next }}" disabled="{{ nextDisabled }}" style="all:unset;padding:12px 18px;font-size:14px;font-weight:500;color:#FFFFFF;cursor:{{ nextCursor }};border:1px solid {{ nextBg }};background-color:{{ nextBg }}">{{ nextLabel }}</button>
+        </sc-if>
+      </div>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="">
+class Component extends DCLogic {
+  KEY = 'ml-ch1-module-v1';
+  C = { RED: '#A51C30', BLUE: '#1F4FA6', INK: '#111111', MUTED: '#6B6B6B', INACT: '#C8C8C8', W: '#FFFFFF' };
+  HATCH = 'repeating-linear-gradient(135deg, #111111 0px, #111111 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 6px)';
+  ACTS = [
+    { label: 'Act I · Setup', steps: [1, 2, 3] }, { label: 'Act II · Overfitting', steps: [4, 5] },
+    { label: 'Act III · Guarantees', steps: [6, 7] }, { label: 'Act IV · Online', steps: [8] },
+    { label: 'Act V · Computation', steps: [9] }, { label: 'Epilogue', steps: [10] },
+  ];
+  TITLES = ['The world you can\u2019t see', 'Choose a rule, measure the loss', 'Predict before you see', 'Three model classes', 'The complexity dial', 'Training error is random', 'Compared to the best possible', 'One day at a time', 'Can we actually find \u0175?', 'Where the classical picture bends'];
+  KS = [0, 1, 2, 4, 8, 16, 32, Infinity];
+  KL = ['0', '1', '2', '4', '8', '16', '32', 'all'];
+  SPEC = {
+    n: { min: 5, max: 200, step: 1, ticks: [5, 50, 100, 150, 200], tf: v => String(v) },
+    noise: { min: 0, max: 30, step: 1, ticks: [0, 10, 20, 30], tf: v => v + '%' },
+    eps: { min: -0.1, max: 0.4, step: 0.005, ticks: [-0.1, 0, 0.2, 0.4], tf: v => String(v) },
+    delta: { min: 1, max: 25, step: 1, ticks: [1, 5, 10, 25], tf: v => v + '%' },
+    g3: { min: 0, max: 100, step: 1, ticks: [0, 25, 50, 75, 100], tf: v => v + '%' },
+    g4: { min: 0, max: 100, step: 1, ticks: [0, 25, 50, 75, 100], tf: v => v + '%' },
+    g8: { min: 0, max: 1, step: 0.01, ticks: [0, 0.5, 1], tf: v => v.toFixed(1) },
+    kIdx: { min: 0, max: 7, step: 1, ticks: [0, 1, 2, 3, 4, 5, 6, 7], tf: i => this.KL[i] },
+    sbK: { min: 0, max: 7, step: 1, ticks: [0, 1, 2, 3, 4, 5, 6, 7], tf: i => this.KL[i] },
+    kIdx10: { min: 0, max: 10, step: 1, ticks: [0, 2, 4, 6, 7, 10], tf: i => i <= 7 ? this.KL[i] : 'beyond' },
+  };
+  BOOK = [
+    { title: 'Supervised learning · Chapters 2–12', ch: [
+      [2, 'Basic Probability Inequalities for Sums of Independent Random Variables', 6],
+      [3, 'Uniform Convergence and Generalization Analysis', 6],
+      [4, 'Empirical Covering Number Analysis and Symmetrization', 5],
+      [5, 'Covering Number Estimates', 5],
+      [6, 'Rademacher Complexity and Concentration Inequalities', 5],
+      [7, 'Algorithmic Stability Analysis', 4],
+      [8, 'Model Selection', 5],
+      [9, 'Analysis of Kernel Methods', 9],
+      [10, 'Additive and Sparse Models', 9],
+      [11, 'Analysis of Neural Networks', 10],
+      [12, 'Lower Bounds and Minimax Analysis', 7]] },
+    { title: 'Sequential decisions · Chapters 13–18', ch: [
+      [13, 'Probability Inequalities for Sequential Random Variables', 8],
+      [14, 'Basic Concepts of Online Learning', 8],
+      [15, 'Online Aggregation and Second-Order Algorithms', 8],
+      [16, 'Multi-armed Bandits', 8],
+      [17, 'Contextual Bandits', 8],
+      [18, 'Reinforcement Learning', 8]] },
+  ];
+  PRESETS = [
+    { label: 'Memorizer', sbCls: 'mem', n: 40, noise: 10, sbK: 3 },
+    { label: 'Too simple', sbCls: 'const', n: 40, noise: 10, sbK: 3 },
+    { label: 'Just right', sbCls: 'thr', n: 40, noise: 10, sbK: 3 },
+    { label: 'Tiny dataset', sbCls: 'thr', n: 8, noise: 10, sbK: 3 },
+    { label: 'Noisy labels', sbCls: 'k', n: 60, noise: 30, sbK: 4 },
+  ];
+  memo = new Map(); ivs = []; tos = []; active = {}; h = {}; dragging = null;
+  THEME_KEY = 'learning-modules-theme';  // before init(): class fields run in order, and init() reads the saved theme
+  state = this.init();
+
+  init() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch (e) {}
+    const keep = {};
+    ['step', 'maxStep', 'n', 'noise', 'g3', 'g3L', 'g4', 'g4L', 'g8', 'g8L', 'cls', 'kIdx', 'eps', 'delta', 'mode', 'kIdx10'].forEach(k => { if (saved[k] !== undefined) keep[k] = saved[k]; });
+    return { ...this.defaults(), ...keep, dark: this.readDark() };
+  }
+  defaults() {
+    return {
+      step: 1, maxStep: 1, n: 40, noise: 15, seed: 1, prevSeed: 0, ghostOn: false, w: -0.4, dragW: false,
+      g3: 50, g3L: false, cls: 'mem', g4: 20, g4L: false, kIdx: 0, vis: { key: '', list: [] },
+      eps: 0.05, mode: 'eps', delta: 5, histBuilt: false, histCount: 0, histSeed: 0,
+      day: 0, oPhase: 'idle', playing: false, oseed: 7, g8: 0.5, g8L: false,
+      lossType: '01', balls: [], ballsInit: [], gdIter: 0, dropSeed: 1, showSparse: false,
+      kIdx10: 7, sandbox: false, sbCls: 'thr', sbK: 3, hover: null,
+    };
+  }
+  componentDidUpdate() {
+    const s = this.state, o = {};
+    ['step', 'maxStep', 'n', 'noise', 'g3', 'g3L', 'g4', 'g4L', 'g8', 'g8L', 'cls', 'kIdx', 'eps', 'delta', 'mode', 'kIdx10'].forEach(k => { o[k] = s[k]; });
+    try { localStorage.setItem(this.KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  componentWillUnmount() { this.stopAll(); }
+  stopAll() { this.ivs.forEach(clearInterval); this.tos.forEach(clearTimeout); this.ivs = []; this.tos = []; }
+
+  // ---------- math ----------
+  rng(seed) { let a = (seed * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  mem(k, fn) { if (this.memo.has(k)) return this.memo.get(k); const v = fn(); if (this.memo.size > 600) this.memo.clear(); this.memo.set(k, v); return v; }
+  base(seed) { return this.mem('b' + seed, () => { const r = this.rng(seed * 1013 + 7); const a = []; for (let i = 0; i < 200; i++) a.push({ x: r() * 2 - 1, u: r(), j: r() * 2 - 1 }); return a; }); }
+  sample(n, pct, seed) {
+    return this.mem(`s${n}|${pct}|${seed}`, () => {
+      const a = this.base(seed).slice(0, n).map(p => ({ x: p.x, y: (p.x >= 0 ? 1 : -1) * (p.u < pct / 100 ? -1 : 1), j: p.j })).sort((p, q) => p.x - q.x);
+      return { xs: a.map(p => p.x), ys: a.map(p => p.y), js: a.map(p => p.j) };
+    });
+  }
+  fastSet(n, eta, seed) { const r = this.rng(seed); const xs = new Float64Array(n); for (let i = 0; i < n; i++) xs[i] = r() * 2 - 1; xs.sort(); const ys = new Int8Array(n); for (let i = 0; i < n; i++) ys[i] = (xs[i] >= 0 ? 1 : -1) * (r() < eta ? -1 : 1); return { xs, ys }; }
+  ermThr(xs, ys) {
+    const n = xs.length; let negT = 0; for (let i = 0; i < n; i++) if (ys[i] < 0) negT++;
+    let best = Infinity, bi = [], pb = 0, nb = 0;
+    for (let i = 0; i <= n; i++) { const e = pb + (negT - nb); if (e < best) { best = e; bi = [i]; } else if (e === best) bi.push(i); if (i < n) { if (ys[i] > 0) pb++; else nb++; } }
+    const i = bi[Math.floor(bi.length / 2)];
+    const lo = i === 0 ? -1 : xs[i - 1], hi = i === n ? 1 : xs[i];
+    return { w: (lo + hi) / 2, err: best };
+  }
+  testThr(w, eta) { return eta + (1 - 2 * eta) * Math.abs(w) / 2; }
+  fitK(xs, ys, K) {
+    const n = xs.length; let ch = 0; for (let i = 1; i < n; i++) if (ys[i] !== ys[i - 1]) ch++;
+    let labs;
+    if (K >= ch) labs = Array.from(ys);
+    else if (K === 0) { let p = 0; for (let i = 0; i < n; i++) if (ys[i] > 0) p++; const c = p * 2 >= n ? 1 : -1; labs = new Array(n).fill(c); }
+    else {
+      const S = K + 1, INF = 1e9; let dp = new Float64Array(S * 2).fill(INF);
+      dp[0] = ys[0] !== -1 ? 1 : 0; dp[1] = ys[0] !== 1 ? 1 : 0;
+      const par = new Int8Array(n * S * 2);
+      for (let i = 1; i < n; i++) {
+        const nd = new Float64Array(S * 2).fill(INF);
+        for (let s = 0; s < S; s++) for (let l = 0; l < 2; l++) {
+          const c = ys[i] !== (l ? 1 : -1) ? 1 : 0; let b = dp[s * 2 + l], pl = l;
+          if (s > 0 && dp[(s - 1) * 2 + (1 - l)] < b) { b = dp[(s - 1) * 2 + (1 - l)]; pl = 1 - l; }
+          nd[s * 2 + l] = b + c; par[(i * S + s) * 2 + l] = pl;
+        }
+        dp = nd;
+      }
+      let bs = 0, bl = 0, bv = INF; for (let s = 0; s < S; s++) for (let l = 0; l < 2; l++) if (dp[s * 2 + l] < bv) { bv = dp[s * 2 + l]; bs = s; bl = l; }
+      labs = new Array(n); let s_ = bs, l_ = bl;
+      for (let i = n - 1; i >= 0; i--) { labs[i] = l_ ? 1 : -1; if (i > 0) { const pl = par[(i * S + s_) * 2 + l_]; if (pl !== l_) s_--; l_ = pl; } }
+    }
+    let err = 0; for (let i = 0; i < n; i++) if (labs[i] !== ys[i]) err++;
+    const segs = []; let a = -1;
+    for (let i = 1; i < n; i++) if (labs[i] !== labs[i - 1]) { const b = (xs[i - 1] + xs[i]) / 2; segs.push({ a, b, l: labs[i - 1] }); a = b; }
+    segs.push({ a, b: 1, l: labs[n - 1] });
+    return { labs, err, segs };
+  }
+  testSegs(segs, eta) { let dis = 0; for (const g of segs) dis += g.l > 0 ? Math.max(0, Math.min(g.b, 0) - Math.max(g.a, -1)) : Math.max(0, Math.min(g.b, 1) - Math.max(g.a, 0)); return eta + (1 - 2 * eta) * dis / 2; }
+  evalCls(cls, K, xs, ys, eta) {
+    const n = xs.length;
+    if (cls === 'thr') { const e = this.ermThr(xs, ys); return { train: e.err / n, test: this.testThr(e.w, eta), w: e.w }; }
+    if (cls === 'const') { let p = 0; for (let i = 0; i < n; i++) if (ys[i] > 0) p++; const c = p * 2 >= n ? 1 : -1; return { train: (c > 0 ? n - p : p) / n, test: 0.5, c }; }
+    if (cls === 'mem') return { train: 0, test: 0.5 };
+    const f = this.fitK(xs, ys, K); return { train: f.err / n, test: this.testSegs(f.segs, eta), segs: f.segs, labs: f.labs };
+  }
+  gapSamples(cls, K, n, pct, M, sb) {
+    return this.mem(`g${cls}|${K}|${n}|${pct}|${M}|${sb}`, () => {
+      const gaps = new Float64Array(M), tests = new Float64Array(M), trains = new Float64Array(M);
+      for (let j = 0; j < M; j++) { const d = this.fastSet(n, pct / 100, sb + j); const r = this.evalCls(cls, K, d.xs, d.ys, pct / 100); gaps[j] = r.test - r.train; tests[j] = r.test; trains[j] = r.train; }
+      return { gaps, tests, trains };
+    });
+  }
+  avgCurve(n, pct) {
+    return this.mem(`a${n}|${pct}`, () => this.KS.map(K => {
+      let tr = 0, te = 0; const M = 40;
+      for (let j = 0; j < M; j++) { const d = this.fastSet(n, pct / 100, 9000 + j); const r = this.evalCls('k', K, d.xs, d.ys, pct / 100); tr += r.train; te += r.test; }
+      return { train: tr / M, test: te / M };
+    }));
+  }
+  oracle(n, pct) {
+    return this.mem(`o${n}|${pct}`, () => {
+      const M = 300, exc = new Float64Array(M); let sum = 0;
+      for (let j = 0; j < M; j++) { const d = this.fastSet(n, pct / 100, 20000 + j); const e = this.ermThr(d.xs, d.ys); const t = this.testThr(e.w, pct / 100); sum += t; exc[j] = t - pct / 100; }
+      exc.sort(); return { mean: sum / M, exc };
+    });
+  }
+  online(seed) {
+    return this.mem('on' + seed, () => {
+      const T = 200, r = this.rng(seed * 31 + 5);
+      const g = () => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
+      const x = [], y = [], pred = [], cumO = [], Sxx = [], Sxy = [], reg = [];
+      let prev = 0, sxx = 0, sxy = 0, syy = 0, cum = 0;
+      for (let t = 0; t < T; t++) {
+        x[t] = prev; y[t] = 0.5 * x[t] + g();
+        pred[t] = (sxy / (sxx + 1)) * x[t];
+        cum += (y[t] - pred[t]) ** 2; cumO[t] = cum;
+        sxx += x[t] * x[t]; sxy += x[t] * y[t]; syy += y[t] * y[t]; Sxx[t] = sxx; Sxy[t] = sxy;
+        reg[t] = cum - (syy - (sxx > 0 ? sxy * sxy / sxx : 0));
+        prev = y[t];
+      }
+      return { x, y, pred, cumO, Sxx, Sxy, reg };
+    });
+  }
+  lsData(seed) { return this.mem('ls' + seed, () => this.fastSet(30, 0.15, 777 + seed * 13)); }
+  L01(d, w) { let e = 0; for (let i = 0; i < d.xs.length; i++) if ((d.xs[i] >= w ? 1 : -1) !== d.ys[i]) e++; return e / d.xs.length; }
+  hinge(d, w) { let s = 0; for (let i = 0; i < d.xs.length; i++) s += Math.max(0, 1 - d.ys[i] * (d.xs[i] - w) / 0.15); return s / d.xs.length; }
+  hingeG(d, w) { let g = 0; for (let i = 0; i < d.xs.length; i++) if (1 - d.ys[i] * (d.xs[i] - w) / 0.15 > 0) g += d.ys[i] / 0.15; return g / d.xs.length; }
+
+  // ---------- sliders ----------
+  toPos(k, v) { const s = this.SPEC[k]; return (v - s.min) / (s.max - s.min); }
+  fromPos(k, p) { const s = this.SPEC[k]; p = Math.min(1, Math.max(0, p)); const v = Math.round((s.min + p * (s.max - s.min)) / s.step) * s.step; return Math.min(s.max, Math.max(s.min, +v.toFixed(3))); }
+  setP(k, v) {
+    if (this.state[k] === v) return;
+    if (k === 'kIdx') { this.setState(s => { const key = `${s.n}|${s.noise}`; const list = s.vis.key === key ? s.vis.list.slice() : [s.kIdx]; if (!list.includes(v)) list.push(v); return { kIdx: v, vis: { key, list } }; }); return; }
+    this.setState({ [k]: v });
+  }
+  setFrom(k, e) { const r = e.currentTarget.getBoundingClientRect(); if (r.width) this.setP(k, this.fromPos(k, (e.clientX - r.left) / r.width)); }
+  handlers(k) {
+    if (!this.h[k]) this.h[k] = {
+      down: e => { if (!this.active[k]) return; e.preventDefault(); try { e.currentTarget.focus(); e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.dragging = k; this.setFrom(k, e); },
+      move: e => { if (this.dragging === k) this.setFrom(k, e); },
+      up: () => { this.dragging = null; },
+      key: e => {
+        if (!this.active[k]) return;
+        const d = (e.key === 'ArrowRight' || e.key === 'ArrowUp') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowDown') ? -1 : 0;
+        if (!d) return; e.preventDefault(); const s = this.SPEC[k];
+        this.setP(k, Math.min(s.max, Math.max(s.min, +(this.state[k] + d * s.step).toFixed(3))));
+      },
+    };
+    return this.h[k];
+  }
+  ticks(k) { const sp = this.SPEC[k]; return sp.ticks.map(t => { const p = this.toPos(k, t); return { label: sp.tf(t), left: (p * 100).toFixed(2) + '%', shift: p <= 0 ? '0%' : p >= 1 ? '-100%' : '-50%' }; }); }
+  lockH = { g3: () => this.setState(s => ({ g3L: !s.g3L })), g4: () => this.setState(s => ({ g4L: !s.g4L })), g8: () => this.setState(s => ({ g8L: !s.g8L })) };
+
+  // ---------- actions ----------
+  goH = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => () => this.goStep(n));
+  goStep(n) { this.stopAll(); this.dragging = null; this.setState(s => ({ step: n, maxStep: Math.max(s.maxStep, n), hover: null, playing: false, oPhase: 'idle', ghostOn: false, dragW: false, sandbox: n === 10 ? s.sandbox : false, histCount: s.histBuilt ? 500 : 0, gdIter: 90 })); }
+  next = () => { if (this._nextDisabled) return; this.goStep(Math.min(10, this.state.step + 1)); };
+  back = () => this.goStep(Math.max(1, this.state.step - 1));
+  reset = () => { this.stopAll(); this.dragging = null; this.stripDrag = false; this.setState({ ...this.defaults(), dark: this.state.dark }); try { window.scrollTo(0, 0); } catch (e) {} };
+  readDark() { try { return localStorage.getItem(this.THEME_KEY) === 'dark'; } catch (e) { return false; } }
+  toggleTheme = () => this.setState(s => { const dark = !s.dark; try { localStorage.setItem(this.THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {} document.documentElement.style.background = dark ? '#000000' : ''; return { dark }; });
+  componentDidMount() { if (this.state.dark) document.documentElement.style.background = '#000000'; }
+
+  setHover(k) { if (this.state.hover !== k) this.setState({ hover: k }); }
+  hov = ['wh', 'w', 'sum', 'xy', 'conf', 'test', 'train', 'eps', 'delta', 'inf', 'online', 'best', 'reg'].reduce((o, k) => { o[k] = e => { if (e && e.stopPropagation) e.stopPropagation(); this.setHover(k); }; return o; }, {});
+  unhover = () => this.setHover(null);
+  draw = () => this.setState(s => ({ prevSeed: s.seed, seed: s.seed + 1, ghostOn: s.step === 4 }));
+  runErm = () => { const d = this.sample(this.state.n, 0, this.state.seed); this.setState({ w: +this.ermThr(d.xs, d.ys).w.toFixed(3) }); };
+  stripDown = e => { if (this.state.step !== 2) return; e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.stripDrag = true; this.setState({ dragW: true }); this.setW(e); };
+  stripMove = e => { if (this.stripDrag) this.setW(e); };
+  stripUp = () => { if (this.stripDrag) { this.stripDrag = false; this.setState({ dragW: false }); } };
+  setW(e) { const r = e.currentTarget.getBoundingClientRect(); const vx = (e.clientX - r.left) / r.width * 1000; this.setState({ w: +Math.max(-1, Math.min(1, (vx - 60) / 450 - 1)).toFixed(3) }); }
+  drawHist = () => {
+    this.stopAll();
+    this.setState(s => ({ histBuilt: true, histCount: 0, histSeed: s.histSeed + 1 }));
+    const iv = setInterval(() => { if (this.state.histCount >= 500) { clearInterval(iv); return; } this.setState(s => ({ histCount: Math.min(500, s.histCount + 20) })); }, 40);
+    this.ivs.push(iv);
+  };
+  setCls = ['mem', 'const', 'thr'].reduce((o, c) => { o[c] = () => this.setState({ cls: c }); return o; }, {});
+  setMode = { eps: () => this.setState({ mode: 'eps' }), delta: () => this.setState({ mode: 'delta' }) };
+  setSbCls = ['const', 'thr', 'k', 'mem'].reduce((o, c) => { o[c] = () => this.setState({ sbCls: c }); return o; }, {});
+  nextDay = () => {
+    const s = this.state; if (s.oPhase !== 'idle' || s.day >= 200 || s.playing) return;
+    this.setState({ oPhase: 'pred' });
+    this.tos.push(setTimeout(() => this.setState({ oPhase: 'reveal' }), 380));
+    this.tos.push(setTimeout(() => this.setState(t => ({ oPhase: 'idle', day: Math.min(200, t.day + 1) })), 760));
+  };
+  autoPlay = () => {
+    const s = this.state;
+    if (s.playing) { this.stopAll(); this.setState({ playing: false }); return; }
+    if (!s.g8L || s.day >= 200) return;
+    this.stopAll(); this.setState({ playing: true, oPhase: 'idle' });
+    const iv = setInterval(() => { if (this.state.day >= 200) { clearInterval(iv); this.setState({ playing: false }); return; } this.setState(t => ({ day: t.day + 1 })); }, 30);
+    this.ivs.push(iv);
+  };
+  resetOnline = () => { this.stopAll(); this.setState(s => ({ day: 0, playing: false, oPhase: 'idle', oseed: s.oseed + 1 })); };
+  startGD() {
+    this.stopAll();
+    const iv = setInterval(() => {
+      const s = this.state; if (s.gdIter >= 90) { clearInterval(iv); return; }
+      const d = this.lsData(s.seed), it = s.gdIter + 1;
+      const balls = s.balls.map(w => {
+        const g = s.lossType === '01' ? (this.L01(d, w + 0.03) - this.L01(d, w - 0.03)) / 0.06 : this.hingeG(d, w);
+        const lr = s.lossType === '01' ? 0.06 : 0.03 / Math.sqrt(1 + it / 8);
+        return Math.max(-1, Math.min(1, w - lr * g));
+      });
+      this.setState({ balls, gdIter: it });
+    }, 30);
+    this.ivs.push(iv);
+  }
+  drop = () => { const r = this.rng(this.state.dropSeed * 97 + 3); const b = Array.from({ length: 10 }, () => r() * 1.9 - 0.95); this.setState(s => ({ balls: b, ballsInit: b, gdIter: 0, dropSeed: s.dropSeed + 1 }), () => this.startGD()); };
+  setLoss = ['01', 'hinge'].reduce((o, t) => { o[t] = () => this.setState(s => ({ lossType: t, balls: s.ballsInit.slice(), gdIter: 0 }), () => { if (this.state.balls.length) this.startGD(); }); return o; }, {});
+  toggleSparse = () => this.setState(s => ({ showSparse: !s.showSparse }));
+  toggleSandbox = () => { this.stopAll(); this.setState(s => ({ sandbox: !s.sandbox, hover: null })); };
+  presetH = this.PRESETS.map(p => () => this.setState({ sbCls: p.sbCls, n: p.n, noise: p.noise, sbK: p.sbK }));
+
+  // ---------- render ----------
+  renderVals() {
+    const s = this.state, { RED, BLUE, INK, MUTED, INACT, W } = this.C, HATCH = this.HATCH;
+    const step = s.step, sb = step === 10 && s.sandbox, hv = s.hover;
+    const pc = (v, d = 1) => (v * 100).toFixed(d) + '%';
+    const mn = v => String(v).replace('-', '−');
+    const X = x => 60 + (x + 1) * 450, P = v => v.toFixed(2) + '%';
+    const yR = l => l > 0 ? 60 : 140;
+    const noise = s.noise, eta = noise / 100;
+    const CLR = 'rgba(0,0,0,0)';
+    const rd = (k, v, color = INK, hk = null) => ({ k, v, color, bg: hk && hk === hv ? '#F0F0F0' : CLR });
+    let sliderKeys = [], readouts = [], actions = [], segs = [], cmp = { show: false };
+    let headline = '', body = '';
+    const act = {};
+    const btn = (label, on, primary, disabled) => ({ label, on, disabled: !!disabled, cursor: disabled ? 'default' : 'pointer', bg: disabled ? W : primary ? INK : W, fg: disabled ? '#9A9A9A' : primary ? W : INK, bd: disabled ? INACT : INK });
+    const seg = (label, opts) => ({ label, opts: opts.map((o, i) => ({ label: o[0], on: o[1], bg: o[2] ? INK : W, fg: o[2] ? W : INK, bl: i ? '1px solid #111111' : '0' })) });
+    const mkCmp = (g, t, max, f, gl, tl, note) => {
+      const gp = Math.min(100, g / max * 100), tp = Math.min(100, t / max * 100), sh = x => x < 30 ? '0%' : x > 70 ? '-100%' : '-50%';
+      return { show: true, gPos: P(gp), tPos: P(tp), gapL: P(Math.min(gp, tp)), gapW: P(Math.abs(gp - tp)), gShift: sh(gp), tShift: sh(tp), gLabel: gl, tLabel: tl, lo: f(0), hi: f(max), note };
+    };
+    const pathThr = w => `M60 140 H${X(w).toFixed(1)} V60 H960`;
+    const pathSegs = sg => sg.map((g, i) => (i ? `V${yR(g.l)} ` : `M60 ${yR(g.l)} `) + `H${X(g.b).toFixed(1)}`).join(' ');
+    const pathMem = d => { let p = 'M60 60'; d.xs.forEach((x, i) => { if (d.ys[i] < 0) { const c = X(x); p += ` H${(c - 2.5).toFixed(1)} V140 H${(c + 2.5).toFixed(1)} V60`; } }); return p + ' H960'; };
+    const rulePath = (cls, r, d) => cls === 'thr' ? pathThr(r.w) : cls === 'const' ? `M60 ${yR(r.c)} H960` : cls === 'mem' ? pathMem(d) : pathSegs(r.segs);
+    const clsName = { mem: 'All functions', const: 'One constant', thr: 'Thresholds', k: 'Piecewise' };
+
+    // ----- strip -----
+    const showStrip = sb || [1, 2, 3, 4, 5, 7].includes(step);
+    const strip = { pts: [], rule: '', ghost: '', ruleOp: 1, truthOp: 0.45, showHandle: false, hx: '50%', hW: '2px', hLabel: '', hTrans: 'left 250ms ease', cursor: 'default', caption: '', status: '', down: this.stripDown, move: this.stripMove, up: this.stripUp };
+    let cur = null, d = null;
+    if (showStrip) {
+      const sPct = (sb || step >= 5) ? noise : 0, sEta = sPct / 100;
+      d = this.sample(s.n, sPct, s.seed); const n = d.xs.length;
+      let cls = 'thr', K = 1;
+      if (sb) { cls = s.sbCls; K = this.KS[s.sbK]; } else if (step === 4) cls = s.cls; else if (step === 5) { cls = 'k'; K = this.KS[s.kIdx]; }
+      let pred = null;
+      if (step === 2 && !sb) {
+        const w = s.w; pred = i => d.xs[i] >= w ? 1 : -1; strip.rule = pathThr(w);
+        strip.showHandle = true; strip.hx = P(X(w) / 10); strip.hLabel = 'w = ' + mn(w.toFixed(2)); strip.cursor = 'ew-resize';
+        let e = 0; for (let i = 0; i < n; i++) if (pred(i) !== d.ys[i]) e++;
+        cur = { train: e / n, test: this.testThr(w, 0), w };
+      } else {
+        cur = this.evalCls(cls, K, d.xs, d.ys, sEta); const r = cur;
+        pred = cls === 'thr' ? (i => d.xs[i] >= r.w ? 1 : -1) : cls === 'const' ? (() => r.c) : cls === 'mem' ? (i => d.ys[i]) : (i => r.labs[i]);
+        strip.rule = rulePath(cls, r, d);
+        if (cls === 'thr' && (step === 3 || step === 7 || sb)) { strip.showHandle = true; strip.hx = P(X(r.w) / 10); strip.hLabel = 'ŵ = ' + mn(r.w.toFixed(2)); }
+        if (step === 4 && s.ghostOn && s.prevSeed) { const gd = this.sample(s.n, 0, s.prevSeed); strip.ghost = rulePath(cls, this.evalCls(cls, K, gd.xs, gd.ys, 0), gd); }
+      }
+      if (step === 1 && !sb) { pred = null; strip.rule = ''; strip.showHandle = false; }
+      cur.err = Math.round(cur.train * n);
+      if (s.dragW) strip.hTrans = 'none';
+      if (hv === 'w' || hv === 'wh') strip.hW = '4px';
+      if (hv === 'xy') { strip.ruleOp = 0.15; strip.truthOp = 0.1; }
+      if (hv === 'inf') strip.truthOp = 1;
+      strip.pts = d.xs.map((x, i) => {
+        const wrong = pred && pred(i) !== d.ys[i];
+        return { l: P(X(x) / 10), t: P((yR(d.ys[i]) + d.js[i] * 14) / 260 * 100), bg: d.ys[i] > 0 ? INK : W, ring: wrong ? INK : CLR, op: hv === 'sum' ? (wrong ? 1 : 0.15) : 1 };
+      });
+      let pos = 0; d.ys.forEach(y => { if (y > 0) pos++; });
+      strip.caption = `Training sample · n = ${n}` + (sPct ? ` · label noise ${sPct}%` : '');
+      strip.status = (step === 1 && !sb) ? `${pos} labeled +1 · ${n - pos} labeled −1` : `${cur.err} of ${n} misclassified · ${pc(cur.train)}`;
+    }
+
+    // ----- per-step -----
+    let bars = [], cx = null, hist = null, or = null, on = null, ls = null;
+    const n = s.n;
+    if (sb) {
+      headline = 'Sandbox: every control is unlocked.';
+      body = 'Pick a preset or set your own n, label noise, model class and ε. Every view updates together.';
+      segs = [seg('Model class', [['Constant', this.setSbCls.const, s.sbCls === 'const'], ['Threshold', this.setSbCls.thr, s.sbCls === 'thr'], ['Piecewise', this.setSbCls.k, s.sbCls === 'k'], ['Memorizer', this.setSbCls.mem, s.sbCls === 'mem']]),
+        seg('Read the guarantee as', [['Fix ε, read δ', this.setMode.eps, s.mode === 'eps'], ['Fix δ, read ε', this.setMode.delta, s.mode === 'delta']])];
+      sliderKeys = ['n', 'noise'].concat(s.sbCls === 'k' ? ['sbK'] : [], [s.mode === 'eps' ? 'eps' : 'delta']);
+      sliderKeys.forEach(k => { act[k] = true; });
+      actions = [btn('Draw new training set', this.draw, false)];
+    } else if (step === 1) {
+      headline = 'You only ever see a sample from a world you can\u2019t see.';
+      body = 'Training data are n independent draws from an unknown distribution D. Redraw: each sample is different, but D stays the same.';
+      sliderKeys = ['n']; act.n = true;
+      actions = [btn('Draw training set', this.draw, true)];
+      readouts = [rd('Samples drawn so far', String(s.seed))];
+    } else if (step === 2) {
+      headline = 'Pick a threshold and count its mistakes on the training set.';
+      body = 'Drag w along the line. Then let empirical risk minimization find the threshold with the fewest training errors.';
+      actions = [btn('Run ERM', this.runErm, true)];
+      readouts = [rd('Threshold w', mn(s.w.toFixed(3)), INK, 'w'), rd('Training error', `${cur.err} of ${n} misclassified · ${pc(cur.train)}`, INK, 'sum')];
+    } else if (step === 3) {
+      headline = 'Your classifier has this training error. What will its error be on new, unseen data?';
+      body = s.g3L ? 'Test error is measured against D itself, which the learner never sees. That is why it is red.' : 'ERM picked ŵ. Set your guess for its error on fresh data from D, then lock it in.';
+      sliderKeys = ['g3']; act.g3 = !s.g3L;
+      readouts = [rd('Training error of ŵ', `${cur.err} of ${n} · ${pc(cur.train)}`)];
+      if (s.g3L) {
+        readouts.push(rd('Test error of ŵ on D', pc(cur.test, 2), RED));
+        const df = Math.round(s.g3 - cur.test * 100);
+        cmp = mkCmp(s.g3 / 100, cur.test, 1, v => pc(v, 0), `You: ${s.g3}%`, `Test error: ${pc(cur.test, 2)}`, Math.abs(df) <= 2 ? 'Your guess was within 2 points.' : `Your guess was ${Math.abs(df)} points ${df > 0 ? 'above' : 'below'} the true test error.`);
+      }
+    } else if (step === 4) {
+      headline = 'A richer model class can fit the training set perfectly and learn nothing.';
+      body = 'Switch classes on the same training set. The hatched gap between training and test error is overfitting.';
+      segs = [seg('Hypothesis class', [['All functions', this.setCls.mem, s.cls === 'mem'], ['One constant', this.setCls.const, s.cls === 'const'], ['Thresholds', this.setCls.thr, s.cls === 'thr']])];
+      sliderKeys = ['g4']; act.g4 = !s.g4L;
+      actions = [btn('Draw new training set', this.draw, false)];
+      const subs = { mem: 'returns Yᵢ at each Xᵢ, +1 elsewhere', const: 'the majority label everywhere', thr: '2·1(x ≥ w) − 1' };
+      bars = ['mem', 'const', 'thr'].map(c => {
+        const r = this.evalCls(c, 1, d.xs, d.ys, 0), hidden = c === 'mem' && !s.g4L, sc = v => P(Math.min(1, v / 0.6) * 100);
+        const lo = hidden ? r.train : Math.min(r.train, r.test), hi = hidden ? r.train : Math.max(r.train, r.test);
+        return { label: clsName[c], sub: subs[c], select: this.setCls[c], op: s.cls === c ? 1 : 0.45, weight: s.cls === c ? '600' : '400', under: s.cls === c ? '1px solid #111111' : '1px solid rgba(0,0,0,0)',
+          trainH: sc(r.train), hatchB: sc(lo), hatchH: sc(hi - lo), testH: hidden ? '30%' : sc(r.test), testBg: hidden ? W : RED, testBd: hidden ? `1px dashed ${RED}` : `1px solid ${RED}`, q: hidden ? '?' : '',
+          trainTxt: `train ${Math.round(r.train * n)} of ${n} · ${pc(r.train)}`, testTxt: hidden ? 'test ?' : `test ${pc(r.test)}` };
+      });
+      if (s.g4L) cmp = mkCmp(s.g4 / 100, 0.5, 1, v => pc(v, 0), `You: ${s.g4}%`, 'Memorizer test error: 50%', 'Off the training points it always says +1, so it is wrong on every X < 0: half of D.');
+      readouts = [rd('Selected class', clsName[s.cls]), rd('Training error', `${cur.err} of ${n} · ${pc(cur.train)}`), rd('Test error', s.cls === 'mem' && !s.g4L ? 'lock your guess first' : pc(cur.test), RED)];
+      if (s.ghostOn) readouts.push(rd('Gray rule', 'the same class on the previous sample', MUTED));
+    } else if (step === 5) {
+      headline = 'Turn the complexity dial and watch training and test error part ways.';
+      body = 'Complexity is a hyperparameter: you set it, ERM does not. Label noise makes overfitting show up well before the memorizer.';
+      sliderKeys = ['kIdx', 'noise']; act.kIdx = act.noise = true;
+      actions = [btn('Draw new training set', this.draw, false)];
+      readouts = [rd('This sample, training error', `${cur.err} of ${n} · ${pc(cur.train)}`), rd('This sample, test error', pc(cur.test), RED)];
+    } else if (step === 6) {
+      headline = 'Training error is random, so the gap between training and test error is random too.';
+      body = 'Draw many training sets, run ERM on each, and look at the spread of the gap. The tail beyond ε is how often a guarantee would fail.';
+      segs = [seg('Read the guarantee as', [['Fix ε, read δ', this.setMode.eps, s.mode === 'eps'], ['Fix δ, read ε', this.setMode.delta, s.mode === 'delta']])];
+      sliderKeys = ['n', s.mode === 'eps' ? 'eps' : 'delta']; act.n = true; act[sliderKeys[1]] = true;
+      actions = [btn(s.histBuilt ? 'Redraw 500 training sets' : 'Draw 500 training sets', this.drawHist, true, s.histBuilt && s.histCount < 500)];
+    } else if (step === 7) {
+      headline = 'ERM gets close to the best classifier in its class as n grows.';
+      body = 'The best-in-class error is red because no one can observe it. εₙ(δ) heading to 0 is consistency; how fast it gets there is the rate.';
+      sliderKeys = ['n', 'delta']; act.n = act.delta = true;
+      actions = [btn('Draw new training set', this.draw, false)];
+    } else if (step === 8) {
+      headline = 'In online learning you predict first and see the outcome after.';
+      body = 'Each day the learner fits least squares on past days only. Regret compares its total loss with the best fixed w in hindsight.';
+      sliderKeys = ['g8']; act.g8 = !s.g8L;
+      const busy = s.oPhase !== 'idle';
+      actions = [btn('Next day', this.nextDay, true, busy || s.playing || s.day >= 200), btn(s.playing ? 'Pause' : 'Auto-play 200 days', this.autoPlay, false, !s.playing && (!s.g8L || s.day >= 200)), btn('Reset', this.resetOnline, false)];
+    } else if (step === 9) {
+      headline = 'Finding ŵ is a computational problem, and the shape of the loss decides how hard it is.';
+      body = 'On the 0–1 loss, gradient descent stalls on flat steps. A convex surrogate gives every starting point the same minimum.';
+      segs = [seg('Loss', [['0–1 loss', this.setLoss['01'], s.lossType === '01'], ['Hinge (convex)', this.setLoss.hinge, s.lossType === 'hinge']])];
+      actions = [btn('Drop 10 balls', this.drop, true), btn(s.showSparse ? 'Hide sparse aside' : 'Show sparse aside', this.toggleSparse, false)];
+    } else {
+      headline = 'Past the memorization point, the classical picture bends.';
+      body = 'With far more parameters than data, test error can fall again. This regime is current research and is drawn here as a sketch.';
+      sliderKeys = ['kIdx10']; act.kIdx10 = true;
+    }
+
+    // ----- complexity chart -----
+    if (!sb && (step === 5 || step === 10)) {
+      const ac = this.avgCurve(n, noise), ext = step === 10, slots = ext ? 11 : 8;
+      const xk = i => 80 + i * (880 / (slots - 1)), Y = v => 320 - Math.min(v, 0.6) / 0.6 * 280;
+      let vis;
+      if (ext) vis = [0, 1, 2, 3, 4, 5, 6, 7];
+      else { const key = `${n}|${noise}`; vis = s.vis.key === key ? s.vis.list.slice() : [s.kIdx]; if (!vis.includes(s.kIdx)) vis.push(s.kIdx); vis.sort((a, b) => a - b); }
+      const pth = f => vis.map((i, j) => `${j ? 'L' : 'M'}${xk(i).toFixed(1)} ${Y(ac[i][f]).toFixed(1)}`).join(' ');
+      const dots = f => vis.map(i => { const x = xk(i), y = Y(ac[i][f]); return `M${x - 4} ${y - 4}h8v8h-8z`; }).join(' ');
+      const gap = vis.length > 1 ? pth('train') + ' ' + vis.slice().reverse().map(i => `L${xk(i).toFixed(1)} ${Y(ac[i].test).toFixed(1)}`).join(' ') + ' Z' : '';
+      const kc = ext ? s.kIdx10 : s.kIdx;
+      let sweet = false, sweetL = '0%', sweetT = '0%';
+      if (vis.length >= 3) { let bi = vis[0]; vis.forEach(i => { if (ac[i].test < ac[bi].test) bi = i; }); sweet = true; sweetL = P(xk(bi) / 10); sweetT = P((Y(ac[bi].test) - 8) / 360 * 100); }
+      let extTest = '', extTrain = '';
+      const best = Math.min(...ac.map(a => a.test)), mT = ac[7].test;
+      const extV = [mT, best + (mT - best) * 0.55, best + (mT - best) * 0.3, best + (mT - best) * 0.2];
+      if (ext) { extTest = extV.map((v, j) => `${j ? 'L' : 'M'}${xk(7 + j).toFixed(1)} ${Y(v).toFixed(1)}`).join(' '); extTrain = `M${xk(7)} ${Y(ac[7].train)} H${xk(10)}`; }
+      cx = {
+        caption: `Average over 40 training sets · n = ${n} · label noise ${noise}%`,
+        train: pth('train'), test: pth('test'), gap, trainDots: dots('train'), testDots: dots('test'),
+        cur: `M${xk(kc).toFixed(1)} 30 V320`, divider: ext ? `M${xk(7)} 20 V320` : '', extTest, extTrain,
+        rightL: P(xk(ext ? 6.6 : 7) / 10), modern: ext, modernL: P((xk(7) + 12) / 10), sweet, sweetL, sweetT,
+        xl: Array.from({ length: slots }, (_, i) => ({ l: P(xk(i) / 10), t: i < 7 ? this.KL[i] : i === 7 ? 'memorize' : '', color: i === kc ? INK : MUTED })),
+      };
+      if (step === 5) {
+        const a = ac[s.kIdx];
+        readouts.push(rd('Average training error', pc(a.train)), rd('Average test error', pc(a.test), RED));
+        readouts.unshift(rd('Breakpoints allowed', s.kIdx === 7 ? 'as many as needed (memorize)' : String(this.KS[s.kIdx])));
+      } else {
+        const v = kc <= 7 ? ac[kc].test : extV[kc - 7];
+        readouts = [rd('Region', kc < 7 ? 'classical' : kc === 7 ? 'interpolation point' : 'modern regime (sketch)'), rd('Average test error', (kc > 7 ? '≈ ' : '') + pc(v), RED)];
+      }
+    }
+
+    // ----- histogram -----
+    if (step === 6 || sb) {
+      const lo = -0.3, hi = 0.6, B = 45, bw = (hi - lo) / B, M = sb ? 300 : 500;
+      const built = sb || s.histBuilt;
+      const gs = built ? this.gapSamples(sb ? s.sbCls : 'thr', sb ? this.KS[s.sbK] : 1, n, noise, M, sb ? 50000 : 100000 + s.histSeed * 1000) : null;
+      const count = sb ? M : (s.histBuilt ? s.histCount : 0);
+      const counts = new Array(B).fill(0);
+      const sorted = [];
+      let mTest = 0, mTrain = 0;
+      for (let j = 0; j < count; j++) { const g = gs.gaps[j]; counts[Math.max(0, Math.min(B - 1, Math.floor((g - lo) / bw)))]++; sorted.push(g); mTest += gs.tests[j]; mTrain += gs.trains[j]; }
+      sorted.sort((a, b) => a - b);
+      const dl = s.delta / 100;
+      const qEps = sorted.length ? sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((1 - dl) * sorted.length) - 1))] : 0;
+      const epsLine = s.mode === 'eps' ? s.eps : qEps;
+      let tail = 0; sorted.forEach(g => { if (g > epsLine) tail++; });
+      const maxc = Math.max(1, ...counts);
+      hist = {
+        caption: `Gap over ${count} training sets · ${sb ? clsName[s.sbCls] : 'ERM thresholds'} · n = ${n}`,
+        status: count ? (s.mode === 'eps' ? `δₙ(ε) = ${tail} of ${count} · ${pc(tail / count)}` : `εₙ(δ) = ${mn(qEps.toFixed(3))} at δ = ${s.delta}%`) : '',
+        empty: count === 0,
+        bins: counts.map((c, i) => { const center = lo + (i + 0.5) * bw, isTail = center > epsLine; return { h: P(c / maxc * 100), bd: c ? INK : CLR, bg: isTail ? HATCH : 'none', op: hv === 'delta' ? (isTail ? 1 : 0.2) : hv === 'conf' ? (isTail ? 0.2 : 1) : 1 }; }),
+        zero: P((0 - lo) / (hi - lo) * 100), epsL: P(Math.max(0, Math.min(1, (epsLine - lo) / (hi - lo))) * 100), epsW: hv === 'eps' ? '3px' : '2px',
+        epsLabel: (s.mode === 'eps' ? 'ε = ' : 'εₙ(δ) = ') + mn(epsLine.toFixed(3)),
+        xl: [-0.2, 0, 0.2, 0.4, 0.6].map(v => ({ l: P((v - lo) / (hi - lo) * 100), t: mn(String(v)) })),
+      };
+      if (count) {
+        const tr = [rd('Mean test error', pc(mTest / count), RED, 'test'), rd('Mean training error', pc(mTrain / count), INK, 'train'),
+          s.mode === 'eps' ? rd('Fraction beyond ε: δₙ(ε)', `${tail} of ${count} · ${pc(tail / count)}`, INK, 'delta') : rd('Smallest ε leaving δ beyond', `εₙ(δ) = ${mn(qEps.toFixed(3))}`, INK, 'eps')];
+        readouts = readouts.concat(tr);
+      }
+    }
+
+    // ----- oracle -----
+    if (step === 7 && !sb) {
+      const ns = [5, 10, 20, 40, 80, 120, 160, 200], xn = v => 80 + (Math.log(v) - Math.log(5)) / (Math.log(200) - Math.log(5)) * 880, YA = v => 230 - Math.min(v, 0.5) / 0.5 * 200;
+      const dl = s.delta / 100, q = o => o.exc[Math.min(o.exc.length - 1, Math.max(0, Math.ceil((1 - dl) * o.exc.length) - 1))];
+      const ors = ns.map(v => this.oracle(v, noise)), es = ors.map(q), maxE = Math.max(0.02, ...es) * 1.15, YB = v => 175 - v / maxE * 150;
+      const tp = ors.map((o, i) => `${i ? 'L' : 'M'}${xn(ns[i]).toFixed(1)} ${YA(o.mean).toFixed(1)}`).join(' ');
+      const iy = YA(eta).toFixed(1), oc = this.oracle(n, noise), ce = q(oc);
+      const f = k => hv ? (hv === k ? 1 : 0.2) : 1;
+      or = {
+        test: tp, testDots: ors.map((o, i) => { const x = xn(ns[i]), y = YA(o.mean); return `M${x - 4} ${y - 4}h8v8h-8z`; }).join(' '),
+        inf: `M80 ${iy} H960`, gap: `${tp} L${xn(200).toFixed(1)} ${iy} L${xn(5).toFixed(1)} ${iy} Z`, infT: P(+iy / 260 * 100),
+        cur: `M${xn(n).toFixed(1)} 20 V230`, cur2: `M${xn(n).toFixed(1)} 15 V175`,
+        eps: es.map((v, i) => `${i ? 'L' : 'M'}${xn(ns[i]).toFixed(1)} ${YB(v).toFixed(1)}`).join(' '),
+        epsDots: es.map((v, i) => { const x = xn(ns[i]), y = YB(v); return `M${x - 4} ${y - 4}h8v8h-8z`; }).join(' '),
+        maxE: maxE.toFixed(2), testOp: f('test'), infOp: f('inf'), gapOp: f('eps'), epsOp: f('eps'),
+        xl: ns.map(v => ({ l: P(xn(v) / 10), t: String(v), color: v === n ? INK : MUTED })),
+      };
+      readouts = [rd('Best in class, inf over w', `${pc(eta)} (w = 0)`, RED, 'inf'), rd(`Mean test error of ŵ at n = ${n}`, pc(oc.mean), RED, 'test'), rd(`εₙ(δ) at n = ${n}, δ = ${s.delta}%`, mn(ce.toFixed(3)), INK, 'eps')];
+    }
+
+    // ----- online -----
+    if (step === 8 && !sb) {
+      const o = this.online(s.oseed), dd = s.day, pend = s.oPhase !== 'idle' && dd < 200, xd = t => 60 + (t + 0.5) / 200 * 900, YR = v => 110 - Math.max(-4, Math.min(4, v)) / 4 * 95;
+      let ticks = '', outs = '', errs = '';
+      const upto = dd + (pend ? 1 : 0);
+      for (let t = 0; t < upto; t++) {
+        const x = xd(t), yp = YR(o.pred[t]); ticks += `M${(x - 3).toFixed(1)} ${yp.toFixed(1)} H${(x + 3).toFixed(1)} `;
+        if (t < dd || s.oPhase === 'reveal') { const yo = YR(o.y[t]); outs += `M${(x - 1.8).toFixed(1)} ${(yo - 1.8).toFixed(1)}h3.6v3.6h-3.6z `; errs += `M${x.toFixed(1)} ${yp.toFixed(1)} V${yo.toFixed(1)} `; }
+      }
+      const maxC = o.cumO[199] * 1.05, YC = v => 240 - v / maxC * 220;
+      let online = '', best = '', gap = '', regL = '0%', regT = '0%', regTxt = '';
+      if (dd > 0) {
+        const ws = o.Sxx[dd - 1] > 0 ? o.Sxy[dd - 1] / o.Sxx[dd - 1] : 0; let cb = 0; const bp = [];
+        for (let t = 0; t < dd; t++) { cb += (o.y[t] - ws * o.x[t]) ** 2; bp.push(cb); }
+        online = o.cumO.slice(0, dd).map((v, t) => `${t ? 'L' : 'M'}${xd(t).toFixed(1)} ${YC(v).toFixed(1)}`).join(' ');
+        best = bp.map((v, t) => `${t ? 'L' : 'M'}${xd(t).toFixed(1)} ${YC(v).toFixed(1)}`).join(' ');
+        gap = online + ' ' + bp.slice().reverse().map((v, j) => `L${xd(dd - 1 - j).toFixed(1)} ${YC(v).toFixed(1)}`).join(' ') + ' Z';
+        regL = P((xd(dd - 1) - 40) / 10); regT = P((YC(o.cumO[dd - 1]) - 26) / 260 * 100); regTxt = `regret ε_T = ${o.reg[dd - 1].toFixed(2)}`;
+      }
+      const avgs = o.reg.map((r, t) => r / (t + 1)), maxA = Math.max(...avgs.slice(2)) * 1.1, YA = v => 120 - Math.min(v, maxA) / maxA * 110;
+      const f = k => hv ? (hv === k ? 1 : 0.2) : 1;
+      const ti = pend ? dd : dd - 1;
+      on = {
+        dayTxt: `Day ${upto} of 200`, ticks, outs, errs, today: ti >= 0 ? `M${xd(ti).toFixed(1)} 10 V210` : '',
+        online, best, gap, onlineOp: f('online'), bestOp: f('best'), gapOp: f('reg'), regL, regT, regTxt, maxC: maxC.toFixed(0),
+        avg: avgs.slice(0, dd).map((v, t) => `${t ? 'L' : 'M'}${xd(t).toFixed(1)} ${YA(v).toFixed(1)}`).join(' '), maxA: maxA.toFixed(2),
+      };
+      if (ti >= 0) {
+        readouts = [rd(`Day ${ti + 1}: prediction ŷ`, mn(o.pred[ti].toFixed(2))), rd('Outcome y', ti < dd || s.oPhase === 'reveal' ? mn(o.y[ti].toFixed(2)) : '…'), rd('Loss (y − ŷ)²', ti < dd ? (o.y[ti] - o.pred[ti]) ** 2 > 0 ? ((o.y[ti] - o.pred[ti]) ** 2).toFixed(2) : '0' : '…')];
+      }
+      if (dd > 0) {
+        const bL = o.cumO[dd - 1] - o.reg[dd - 1];
+        readouts.push(rd('Online total loss', o.cumO[dd - 1].toFixed(2), INK, 'online'), rd('Best fixed w in hindsight', bL.toFixed(2), RED, 'best'), rd('Regret ε_T', o.reg[dd - 1].toFixed(2), INK, 'reg'), rd('Average regret ε_T / T', (o.reg[dd - 1] / dd).toFixed(3), INK, 'reg'));
+      }
+      if (!s.g8L) readouts.push(rd('Auto-play', 'lock your guess first', MUTED));
+      if (s.g8L && dd >= 200) {
+        const tv = o.reg[199] / 200, df = s.g8 - tv;
+        cmp = mkCmp(s.g8, tv, 1, v => v.toFixed(1), `You: ${s.g8.toFixed(2)}`, `ε_T / T: ${tv.toFixed(3)}`, `Regret keeps growing, but more slowly than T, so the average falls toward 0. You were ${Math.abs(df).toFixed(2)} ${df > 0 ? 'above' : 'below'}.`);
+      }
+    }
+
+    // ----- landscape -----
+    if (step === 9 && !sb) {
+      const dl = this.lsData(s.seed), F = s.lossType === '01' ? (w => this.L01(dl, w)) : (w => this.hinge(dl, w));
+      const ws = Array.from({ length: 401 }, (_, i) => -1 + i * 0.005), vs = ws.map(F), maxL = Math.max(...vs) * 1.05, minL = Math.min(...vs);
+      const YL = v => 250 - v / maxL * 220;
+      let mi = 0; vs.forEach((v, i) => { if (v < vs[mi]) mi = i; });
+      const rest = []; s.balls.forEach(w => { if (!rest.some(r => Math.abs(r - w) < 0.03)) rest.push(w); });
+      const atMin = s.balls.filter(w => F(w) - minL < 0.01 * maxL + 1e-9).length;
+      ls = {
+        caption: (s.lossType === '01' ? '0–1 training loss' : 'Hinge training loss') + ' as a function of the threshold w',
+        status: s.balls.length ? `${rest.length} resting point${rest.length === 1 ? '' : 's'} · ${atMin} of 10 at the lowest loss` : 'Press “Drop 10 balls”',
+        curve: ws.map((w, i) => `${i ? 'L' : 'M'}${X(w).toFixed(1)} ${YL(vs[i]).toFixed(1)}`).join(' '),
+        minLine: `M${X(ws[mi]).toFixed(1)} 20 V250`, minL: P(X(ws[mi]) / 10),
+        pts: Array.from(dl.xs).map((x, i) => ({ l: P(X(x) / 10), bg: dl.ys[i] > 0 ? INK : W })),
+        balls: s.balls.map(w => ({ l: P(X(w) / 10), t: P(YL(F(w)) / 310 * 100) })), sparse: s.showSparse,
+      };
+      readouts = [rd('Gradient steps taken', `${Math.min(s.gdIter, 90)} of 90`), rd('Lowest training loss', s.lossType === '01' ? pc(minL) : minL.toFixed(3))];
+    }
+
+    // ----- bars (sandbox) -----
+    if (sb) {
+      const r = cur, sc = v => P(Math.min(1, v / 0.6) * 100), lo = Math.min(r.train, r.test), hi = Math.max(r.train, r.test);
+      bars = [{ label: clsName[s.sbCls] + (s.sbCls === 'k' ? ` · k = ${this.KL[s.sbK]}` : ''), sub: 'this training set', select: () => {}, op: 1, weight: '600', under: '1px solid rgba(0,0,0,0)', trainH: sc(r.train), hatchB: sc(lo), hatchH: sc(hi - lo), testH: sc(r.test), testBg: RED, testBd: `1px solid ${RED}`, q: '', trainTxt: `train ${cur.err} of ${n} · ${pc(r.train)}`, testTxt: `test ${pc(r.test)}` }];
+    }
+
+    // ----- sliders -----
+    this.active = act;
+    const hlS = { eps: ['eps'], delta: ['delta'], conf: ['delta'] }[hv] || [];
+    const kTxt = i => i === 7 ? 'memorize everything' : `${this.KS[i]} breakpoint${this.KS[i] === 1 ? '' : 's'}`;
+    const info = {
+      n: ['Training size', 'n', String(n)], noise: ['Label noise', 'η', noise + '%'], eps: ['Tolerance', 'ε', mn(s.eps.toFixed(3))], delta: ['Failure probability', 'δ', s.delta + '%'],
+      g3: ['Your guess', 'test error of ŵ', s.g3 + '%'], g4: ['Your guess', 'memorizer test error', s.g4 + '%'], g8: ['Your guess', 'ε_T / T at day 200', s.g8.toFixed(2)],
+      kIdx: ['Complexity dial', 'hyperparameter', kTxt(s.kIdx)], sbK: ['Breakpoints', 'k', kTxt(s.sbK)], kIdx10: ['Complexity dial', 'hyperparameter', s.kIdx10 <= 7 ? kTxt(s.kIdx10) : 'past memorization'],
+    };
+    const sliders = sliderKeys.map(k => {
+      const a = !!act[k], hx = this.handlers(k), guess = k[0] === 'g', color = guess ? BLUE : INK, on = hlS.includes(k);
+      return {
+        label: info[k][0], term: info[k][1], val: info[k][2], valColor: guess ? BLUE : INK, color, pos: P(this.toPos(k, s[k]) * 100),
+        cursor: a ? 'pointer' : 'default', thumbBg: a ? color : W, labelColor: a || guess ? INK : MUTED, stateText: a ? '' : 'locked',
+        frame: on ? INK : CLR, bgc: on ? '#F3F3F3' : W, showTicks: a, ticks: this.ticks(k), tab: a ? 0 : -1,
+        down: hx.down, move: hx.move, up: hx.up, keydown: hx.key,
+        showLock: guess, onLock: this.lockH[k], lockLabel: s[k + 'L'] ? 'Change my guess' : 'Lock in my guess', lockBg: s[k + 'L'] ? W : INK, lockFg: s[k + 'L'] ? INK : W,
+      };
+    });
+
+    const eq = {}; Object.keys(this.hov).forEach(k => { eq[k] = hv === k ? '#E9E9E9' : CLR; });
+    const nextDisabled = (step === 3 && !s.g3L) || (step === 4 && !s.g4L);
+    this._nextDisabled = nextDisabled;
+    const actIdx = this.ACTS.findIndex(a => a.steps.includes(step));
+
+    return {
+      acts: this.ACTS.map((a, ai) => ({
+        label: a.label, flex: String(a.steps.length), color: ai === actIdx ? INK : MUTED,
+        steps: a.steps.map(n2 => { const c = n2 === step, seen = n2 <= s.maxStep; return { num: String(n2).padStart(2, '0'), title: this.TITLES[n2 - 1], go: this.goH[n2 - 1], disabled: !seen, cursor: seen ? 'pointer' : 'default', border: c ? '2px solid #111111' : seen ? '1px solid #111111' : '1px solid #D6D6D6', pad: c ? '7px' : '8px', color: seen ? INK : '#9A9A9A' }; }),
+      })),
+      stepLabel: sb ? 'Epilogue · Sandbox' : `${this.ACTS[actIdx].label} · Step ${step} of 10 · ${this.TITLES[step - 1]}`,
+      headline, body, segs, sliders, hasSliders: sliders.length > 0, actions, hasActions: actions.length > 0,
+      readouts, hasReadouts: readouts.length > 0, cmp,
+      showStrip, strip, showBars: bars.length > 0, bars,
+      showCx: !!cx, cx: cx || {}, showHist: !!hist, hist: hist || { bins: [], xl: [] }, showOr: !!or, or: or || { xl: [] },
+      showOn: !!on, on: on || {}, showLs: !!ls, ls: ls || { pts: [], balls: [] }, showMap: step === 10 && !sb,
+      book: this.BOOK.map(b => ({ title: b.title, ch: b.ch.map(c => ({ num: String(c[0]), title: c[1], link: `→ step ${c[2]}`, go: this.goH[c[2] - 1] })) })),
+      showEq1: step === 2 && !sb, showEq2: step === 6 || sb, showEq3: step === 7 && !sb, showEq4: step === 8 && !sb, eq, hov: this.hov, unhover: this.unhover,
+      showSandbox: sb, presets: this.PRESETS.map((p, i) => { const a = s.sbCls === p.sbCls && s.n === p.n && s.noise === p.noise && (p.sbCls !== 'k' || s.sbK === p.sbK); return { label: p.label, apply: this.presetH[i], bg: a ? INK : W, fg: a ? W : INK }; }),
+      showSandboxToggle: step === 10, toggleSandbox: this.toggleSandbox, sw: { bg: s.sandbox ? INK : W, knob: s.sandbox ? W : INK, left: s.sandbox ? '18px' : '2px' },
+      themeFilter: s.dark ? 'invert(1) hue-rotate(180deg)' : 'none', themeLabel: s.dark ? 'Light' : 'Dark', toggleTheme: this.toggleTheme, reset: this.reset,
+      showBack: step > 1, back: this.back, showNext: step < 10, next: this.next, nextDisabled,
+      nextCursor: nextDisabled ? 'default' : 'pointer', nextBg: nextDisabled ? INACT : INK, nextLabel: step < 10 ? `Next: ${this.TITLES[step]}` : '',
+    };
+  }
+}
+</script>
+
+
+</body>
+</html>

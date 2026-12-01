@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Positive Test · Bayes' theorem</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0dd999d5-f85f-4412-ba89-895b9a661430" data-domains="n9e6y.com"></script>
+<!-- Class task: Bayes' theorem, the positive test. Unlisted on purpose: noindex, no SEO tags, not in sitemap.xml or llms.txt.
+     Unpacked from a Claude Design bundle in class-task-ml-prob/; runtime, React and fonts are shared in /demo/lib. -->
+<script>window.__resources = {
+  "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "/demo/lib/react.production.min.js",
+  "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "/demo/lib/react-dom.production.min.js"
+};</script>
+<script src="/demo/lib/dc-runtime.js"></script>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4a7518695.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/9a45f5a593.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/dea7cff2e1.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/49215a3bcc.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4634c3bc1.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4a7518695.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/9a45f5a593.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/dea7cff2e1.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/49215a3bcc.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4634c3bc1.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4a7518695.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/9a45f5a593.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/dea7cff2e1.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/49215a3bcc.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/demo/lib/fonts/f4634c3bc1.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/bc06a1ea50.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/c10faa6c8f.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* symbols2 */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/58bcf4f276.woff2") format('woff2');
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/42a21c981b.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/a27466d069.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/demo/lib/fonts/cd5b257811.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/bc06a1ea50.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/c10faa6c8f.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* symbols2 */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/58bcf4f276.woff2") format('woff2');
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/42a21c981b.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/a27466d069.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/demo/lib/fonts/cd5b257811.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+html,body{margin:0;background:#FFFFFF;color:#111111;font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#111111;text-decoration:underline;text-underline-offset:2px}
+a:hover{color:#6B6B6B}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<x-dc>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;background:#FFFFFF;filter:{{ themeFilter }}">
+  <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 48px;padding:28px 40px 22px;border-bottom:1px solid #E6E6E6">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Bayes' theorem</div>
+      <div style="font-size:22px;font-weight:500;letter-spacing:-0.01em">The Positive Test</div>
+    </div>
+    <nav style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;flex:1 1 480px;max-width:720px">
+      <sc-for list="{{ progress }}" as="p" hint-placeholder-count="6">
+        <button sc-camel-on-click="{{ p.go }}" disabled="{{ p.disabled }}" style="all:unset;display:flex;flex-direction:column;gap:6px;min-width:0;cursor:{{ p.cursor }};border-top:{{ p.border }};padding-top:{{ p.pad }}">
+          <span style="font:500 11px/1 'Geist Mono',monospace;color:{{ p.color }}">{{ p.num }}</span>
+          <span style="font-size:13px;line-height:1.2;color:{{ p.color }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.label }}</span>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button data-umami-event="prob-reset" sc-camel-on-click="{{ reset }}" title="Start over from step 1" style="all:unset;cursor:pointer;padding:8px 12px;font-size:13px;border:1px solid #111111;color:#111111" style-hover="background:#F3F3F3">Reset</button>
+      <button data-umami-event="prob-theme" sc-camel-on-click="{{ toggleTheme }}" title="Switch light / dark" style="all:unset;cursor:pointer;padding:8px 12px;font-size:13px;border:1px solid #111111;color:#111111" style-hover="background:#F3F3F3">{{ themeLabel }}</button>
+    </div>
+  </header>
+
+  <main style="flex:1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 64px;padding:32px 40px 48px">
+    <section style="flex:1 1 520px;min-width:0;max-width:820px;display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;font:13px/1.4 'Geist Mono',monospace;font-variant-numeric:tabular-nums">
+        <span style="color:#6B6B6B">{{ statusLeft }}</span>
+        <span style="color:#111111">{{ status }}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:clamp(2px,0.42vw,6px)">
+        <sc-for list="{{ dots }}" as="d" hint-placeholder-count="1000">
+          <div style="aspect-ratio:1/1;border-radius:50%;border:1.5px solid {{ d.bd }};background-color:{{ d.bg }};transition:background-color 200ms ease, border-color 200ms ease"></div>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:28px 48px;padding-top:18px;border-top:1px solid #E6E6E6">
+        <sc-if value="{{ showTree }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:1 1 340px;min-width:0;max-width:460px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+              <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Probability tree</span>
+              <span style="font-size:12px;color:#6B6B6B">Width = share of 1,000</span>
+            </div>
+            <div style="position:relative">
+            <svg sc-camel-view-box="0 0 400 172" style="width:100%;height:auto;display:block;overflow:visible">
+              <path d="M8 86 C 66 86, 66 40, 124 40" style="fill:none;stroke:#A51C30;stroke-width:{{ tree.has.w }};opacity:{{ tree.has.op }};transition:stroke-width 200ms ease, opacity 200ms ease"></path>
+              <path d="M8 86 C 66 86, 66 130, 124 130" style="fill:none;stroke:#111111;stroke-width:{{ tree.not.w }};opacity:{{ tree.not.op }};transition:stroke-width 200ms ease, opacity 200ms ease"></path>
+              <path d="M124 40 C 178 40, 178 16, 232 16" style="fill:none;stroke:#A51C30;stroke-width:{{ tree.hasPos.w }};opacity:{{ tree.hasPos.op }};transition:stroke-width 200ms ease, opacity 200ms ease"></path>
+              <path d="M124 40 C 178 40, 178 62, 232 62" style="fill:none;stroke:#A51C30;stroke-width:{{ tree.hasNeg.w }};opacity:{{ tree.hasNeg.op }};transition:stroke-width 200ms ease, opacity 200ms ease"></path>
+              <path d="M124 130 C 178 130, 178 106, 232 106" style="fill:none;stroke:#111111;stroke-width:{{ tree.notPos.w }};opacity:{{ tree.notPos.op }};transition:stroke-width 200ms ease, opacity 200ms ease"></path>
+              <path d="M124 130 C 178 130, 178 154, 232 154" style="fill:none;stroke:#111111;stroke-width:{{ tree.notNeg.w }};opacity:{{ tree.notNeg.op }};transition:stroke-width 200ms ease, opacity 200ms ease"></path>
+            </svg>
+            <span style="position:absolute;left:0;top:0;font:11px/1 'Geist Mono',monospace;color:#A51C30;white-space:nowrap;opacity:{{ tree.has.op }};transition:opacity 200ms ease">{{ tree.l.has }}</span>
+            <span style="position:absolute;left:0;bottom:0;font:11px/1 'Geist Mono',monospace;color:#111111;white-space:nowrap;opacity:{{ tree.not.op }};transition:opacity 200ms ease">{{ tree.l.not }}</span>
+            <span style="position:absolute;left:61%;top:9.3%;transform:translateY(-50%);font:11px/1 'Geist Mono',monospace;color:#A51C30;white-space:nowrap;opacity:{{ tree.hasPos.op }};transition:opacity 200ms ease">{{ tree.l.hasPos }}</span>
+            <span style="position:absolute;left:61%;top:36%;transform:translateY(-50%);font:11px/1 'Geist Mono',monospace;color:#A51C30;white-space:nowrap;opacity:{{ tree.hasNeg.op }};transition:opacity 200ms ease">{{ tree.l.hasNeg }}</span>
+            <span style="position:absolute;left:61%;top:61.6%;transform:translateY(-50%);font:11px/1 'Geist Mono',monospace;color:#111111;white-space:nowrap;opacity:{{ tree.notPos.op }};transition:opacity 200ms ease">{{ tree.l.notPos }}</span>
+            <span style="position:absolute;left:61%;top:89.5%;transform:translateY(-50%);font:11px/1 'Geist Mono',monospace;color:#111111;white-space:nowrap;opacity:{{ tree.notNeg.op }};transition:opacity 200ms ease">{{ tree.l.notNeg }}</span>
+            </div>
+          </div>
+        </sc-if>
+        <div style="flex:0 1 240px;display:flex;flex-direction:column;gap:12px">
+          <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Legend</span>
+          <div style="display:flex;flex-direction:column;gap:9px;font-size:12px;line-height:1.3;color:#111111">
+            <div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:#111111;border:1.5px solid #111111;flex:none"></span>Tested positive</div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:#FFFFFF;border:1.5px solid #111111;flex:none"></span>Tested negative, or not yet tested</div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:#A51C30;border:1.5px solid #A51C30;flex:none"></span>Red: actually has the condition</div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;display:flex;justify-content:center;flex:none"><span style="width:2px;height:10px;background:#1F4FA6"></span></span>Blue: your guess</div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:#FFFFFF;border:1.5px solid #E3E3E3;flex:none"></span>Filtered out</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside style="flex:0 1 380px;min-width:300px;display:flex;flex-direction:column;gap:26px">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">{{ stepLabel }}</span>
+        <sc-if value="{{ showScenario }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-top:1px solid #111111;border-bottom:1px solid #E6E6E6">
+            <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#111111">Scenario</span>
+            <p style="margin:0;font-size:14px;line-height:1.5;color:#3D3D3D;text-wrap:pretty">A rare condition affects a small fraction of people. A screening test exists, but it isn't perfect. You've just tested positive. How worried should you be?</p>
+          </div>
+        </sc-if>
+        <h1 style="margin:0;font-size:26px;line-height:1.2;font-weight:500;letter-spacing:-0.015em;text-wrap:balance">{{ headline }}</h1>
+        <p style="margin:0;font-size:15px;line-height:1.5;color:#4A4A4A;text-wrap:pretty">{{ body }}</p>
+      </div>
+
+      <sc-if value="{{ showCompare }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Your guess vs. the answer</span>
+          <div style="position:relative;height:76px;margin:0 4px">
+            <div style="position:absolute;left:0;right:0;top:38px;height:1px;background:#111111"></div>
+            <div style="position:absolute;top:37px;height:3px;background:#D0D0D0;left:{{ cmp.gapLeft }};width:{{ cmp.gapW }}"></div>
+            <div style="position:absolute;top:24px;width:2px;height:28px;margin-left:-1px;background:#1F4FA6;left:{{ cmp.guessPos }}"></div>
+            <div style="position:absolute;top:0;white-space:nowrap;font:12px/1.4 'Geist Mono',monospace;color:#1F4FA6;left:{{ cmp.guessPos }};transform:translateX({{ cmp.guessShift }})">{{ cmp.guessLabel }}</div>
+            <div style="position:absolute;top:24px;width:2px;height:28px;margin-left:-1px;background:#A51C30;left:{{ cmp.truthPos }}"></div>
+            <div style="position:absolute;top:56px;white-space:nowrap;font:12px/1.4 'Geist Mono',monospace;color:#A51C30;left:{{ cmp.truthPos }};transform:translateX({{ cmp.truthShift }})">{{ cmp.truthLabel }}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font:11px/1 'Geist Mono',monospace;color:#6B6B6B"><span>0%</span><span>50%</span><span>100%</span></div>
+          <span style="font-size:13px;color:#4A4A4A">{{ cmp.note }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showBelief }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;flex-direction:column;font:13px/1.4 'Geist Mono',monospace;font-variant-numeric:tabular-nums">
+            <sc-for list="{{ belief.rows }}" as="r" hint-placeholder-count="2">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) auto 64px;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid #E6E6E6;color:{{ r.color }}">
+                <span style="display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline"><span style="font-family:'Geist',sans-serif;font-size:14px">{{ r.label }}</span><span style="font-size:11px;color:#111111">{{ r.note }}</span></span>
+                <span>{{ r.freq }}</span>
+                <span style="text-align:right">{{ r.pct }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:relative;height:58px;margin:0 4px">
+            <div style="position:absolute;top:0;white-space:nowrap;font:11px/1 'Geist Mono',monospace;color:#111111;left:{{ belief.caret }};transform:translateX(-50%);transition:left 700ms cubic-bezier(.4,0,.2,1)">prior</div>
+            <div style="position:absolute;top:14px;width:1px;height:16px;background:#111111;left:{{ belief.caret }};transition:left 700ms cubic-bezier(.4,0,.2,1)"></div>
+            <div style="position:absolute;left:0;right:0;top:30px;height:1px;background:#111111"></div>
+            <sc-for list="{{ belief.marks }}" as="m" hint-placeholder-count="2">
+              <div style="position:absolute;top:24px;width:2px;height:13px;margin-left:-1px;background:{{ m.color }};left:{{ m.pos }}"></div>
+              <div style="position:absolute;top:42px;font:11px/1 'Geist Mono',monospace;color:{{ m.color }};left:{{ m.pos }};transform:translateX(-50%)">{{ m.label }}</div>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:-10px;font:11px/1 'Geist Mono',monospace;color:#6B6B6B"><span>0%</span><span>Belief you have it</span><span>100%</span></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+            <button data-umami-event="prob-test-again" sc-camel-on-click="{{ runTest }}" disabled="{{ belief.busy }}" style="all:unset;cursor:{{ belief.cursor }};padding:11px 18px;font-size:14px;font-weight:500;background:{{ belief.btnBg }};color:#FFFFFF">{{ belief.btn }}</button>
+            <button data-umami-event="prob-start-over" sc-camel-on-click="{{ resetTests }}" style="all:unset;cursor:pointer;padding:11px 4px;font-size:14px;color:#111111;text-decoration:underline;text-underline-offset:3px">Start over</button>
+          </div>
+          <sc-if value="{{ belief.capped }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:13px;color:#4A4A4A">Belief is now close to certain. More tests add very little.</span>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showSandbox }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Presets</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ presets }}" as="pr" hint-placeholder-count="3">
+              <button sc-camel-on-click="{{ pr.apply }}" style="all:unset;cursor:pointer;padding:8px 12px;font-size:13px;border:1px solid #111111;background:{{ pr.bg }};color:{{ pr.fg }}">{{ pr.label }}</button>
+            </sc-for>
+          </div>
+          <button sc-camel-on-click="{{ toggleOnlyPos }}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:13px">
+            <span style="width:14px;height:14px;border:1px solid #111111;display:flex;align-items:center;justify-content:center;flex:none"><span style="width:8px;height:8px;background:{{ onlyPosMark }}"></span></span>
+            Show only people who tested positive
+          </button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showFormula }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:20px;border-top:1px solid #E6E6E6">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+            <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Bayes' theorem</span>
+            <span style="font-size:12px;color:#6B6B6B">Hover a term</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font:16px/1.2 'Geist Mono',monospace;color:#111111">
+            <div sc-camel-on-mouse-enter="{{ f.HE.enter }}" sc-camel-on-mouse-leave="{{ f.leave }}" sc-camel-on-click="{{ f.HE.enter }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 5px;cursor:default;background-color:{{ f.HE.bg }};border-bottom:1px solid {{ f.HE.line }};transition:background-color 150ms ease">
+              <span>P(H | E)</span>
+              <span style="font-size:11px;color:#6B6B6B">{{ f.HE.val }}</span>
+            </div>
+            <span>=</span>
+            <div style="display:flex;flex-direction:column;align-items:stretch;gap:6px">
+              <div style="display:flex;align-items:center;gap:4px">
+                <div sc-camel-on-mouse-enter="{{ f.EH.enter }}" sc-camel-on-mouse-leave="{{ f.leave }}" sc-camel-on-click="{{ f.EH.enter }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 5px;cursor:default;background-color:{{ f.EH.bg }};border-bottom:1px solid {{ f.EH.line }};transition:background-color 150ms ease">
+                  <span>P(E | H)</span>
+                  <span style="font-size:11px;color:#6B6B6B">{{ f.EH.val }}</span>
+                </div>
+                <span>×</span>
+                <div sc-camel-on-mouse-enter="{{ f.H.enter }}" sc-camel-on-mouse-leave="{{ f.leave }}" sc-camel-on-click="{{ f.H.enter }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 5px;cursor:default;background-color:{{ f.H.bg }};border-bottom:1px solid {{ f.H.line }};transition:background-color 150ms ease">
+                  <span style="color:#A51C30">P(H)</span>
+                  <span style="font-size:11px;color:#6B6B6B">{{ f.H.val }}</span>
+                </div>
+              </div>
+              <div style="height:1px;background:#111111"></div>
+              <div style="display:flex;justify-content:center">
+                <div sc-camel-on-mouse-enter="{{ f.E.enter }}" sc-camel-on-mouse-leave="{{ f.leave }}" sc-camel-on-click="{{ f.E.enter }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 6px 5px;cursor:default;background-color:{{ f.E.bg }};border-bottom:1px solid {{ f.E.line }};transition:background-color 150ms ease">
+                  <span>P(E)</span>
+                  <span style="font-size:11px;color:#6B6B6B">{{ f.E.val }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;font:13px/1.5 'Geist Mono',monospace;font-variant-numeric:tabular-nums">
+            <span style="color:#111111">{{ f.result }}</span>
+            <span style="color:#6B6B6B">{{ f.dec }}</span>
+          </div>
+          <span style="font-size:12px;color:#6B6B6B">H = has the condition. E = tests positive.</span>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{ sliders }}" as="s" hint-placeholder-count="1">
+          <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin:0 -14px;border:1px solid {{ s.frame }};background-color:{{ s.bgc }};transition:background-color 150ms ease, border-color 150ms ease">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+              <div style="display:flex;align-items:baseline;gap:8px;min-width:0">
+                <span style="font-size:14px;font-weight:500;color:{{ s.labelColor }}">{{ s.label }}</span>
+                <span style="font:12px 'Geist Mono',monospace;color:{{ s.termColor }}">{{ s.term }}</span>
+                <span style="font:11px 'Geist Mono',monospace;color:#6B6B6B">{{ s.stateText }}</span>
+              </div>
+              <div style="font:13px/1 'Geist Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap"><span style="color:#111111">{{ s.freq }}</span><span style="color:#6B6B6B"> · {{ s.pct }}</span></div>
+            </div>
+            <div role="slider" aria-label="{{ s.label }}" sc-camel-tab-index="{{ s.tab }}" sc-camel-on-pointer-down="{{ s.down }}" sc-camel-on-pointer-move="{{ s.move }}" sc-camel-on-pointer-up="{{ s.up }}" sc-camel-on-pointer-cancel="{{ s.up }}" sc-camel-on-key-down="{{ s.keydown }}" style="position:relative;height:24px;touch-action:none;outline:none;cursor:{{ s.cursor }}">
+              <div style="position:absolute;left:0;right:0;top:12px;height:1px;background:#CFCFCF"></div>
+              <div style="position:absolute;left:0;top:11px;height:3px;background-color:{{ s.color }};width:{{ s.pos }}"></div>
+              <div style="position:absolute;top:5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:1.5px solid {{ s.color }};background-color:{{ s.thumbBg }};left:{{ s.pos }}"></div>
+            </div>
+            <sc-if value="{{ s.showTicks }}" hint-placeholder-val="{{ true }}">
+              <div style="position:relative;height:12px">
+                <sc-for list="{{ s.ticks }}" as="t" hint-placeholder-count="3">
+                  <span style="position:absolute;top:0;font:11px/1 'Geist Mono',monospace;color:#6B6B6B;white-space:nowrap;left:{{ t.left }};transform:translateX({{ t.shift }})">{{ t.label }}</span>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ s.showLock }}" hint-placeholder-val="{{ false }}">
+              <button sc-camel-on-click="{{ s.onLock }}" style="all:unset;cursor:pointer;align-self:flex-start;margin-top:6px;padding:10px 16px;font-size:14px;font-weight:500;border:1px solid #111111;background:{{ s.lockBg }};color:{{ s.lockFg }}">{{ s.lockLabel }}</button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ showSandboxToggle }}" hint-placeholder-val="{{ false }}">
+        <button data-umami-event="prob-sandbox" sc-camel-on-click="{{ toggleSandbox }}" style="all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #E6E6E6;border-bottom:1px solid #E6E6E6">
+          <span style="display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:14px;font-weight:500">Sandbox</span>
+            <span style="font-size:12px;color:#6B6B6B">Unlock every slider for free exploration</span>
+          </span>
+          <span style="position:relative;width:36px;height:20px;border:1px solid #111111;border-radius:10px;flex:none;background:{{ sw.bg }};transition:background-color 200ms ease">
+            <span style="position:absolute;top:2px;width:14px;height:14px;border-radius:50%;left:{{ sw.left }};background:{{ sw.knob }};transition:left 200ms ease"></span>
+          </span>
+        </button>
+      </sc-if>
+
+      <sc-if value="{{ showTakeaway }}" hint-placeholder-val="{{ false }}">
+        <div style="padding-top:16px;border-top:1px solid #111111;display:flex;flex-direction:column;gap:6px">
+          <span style="font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Takeaway</span>
+          <span style="font-size:20px;line-height:1.3;font-weight:500;letter-spacing:-0.01em">Evidence updates belief; it doesn't replace it.</span>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px">
+        <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+          <button data-umami-event="prob-back" sc-camel-on-click="{{ back }}" style="all:unset;cursor:pointer;padding:11px 16px;font-size:14px;border:1px solid #111111;color:#111111" style-hover="background:#F3F3F3">Back</button>
+        </sc-if>
+        <span></span>
+        <sc-if value="{{ showNext }}" hint-placeholder-val="{{ true }}">
+          <button data-umami-event="prob-next" sc-camel-on-click="{{ next }}" disabled="{{ nextDisabled }}" style="all:unset;cursor:{{ nextCursor }};padding:12px 18px;font-size:14px;font-weight:500;border:1px solid {{ nextBg }};background:{{ nextBg }};color:#FFFFFF">{{ nextLabel }}</button>
+        </sc-if>
+      </div>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;dotLayout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Scattered&quot;,&quot;Grouped&quot;],&quot;default&quot;:&quot;Scattered&quot;,&quot;tsType&quot;:&quot;'Scattered' | 'Grouped'&quot;},&quot;showTree&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;requireGuess&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  KEY = 'bayes-positive-test-v1';
+  C = { RED: '#A51C30', BLUE: '#1F4FA6', INK: '#111111', MUTED: '#6B6B6B', FADE: '#E3E3E3', INACT: '#C8C8C8', W: '#FFFFFF' };
+  SPEC = {
+    base: { min: 0.1, max: 20, log: true, ticks: [0.1, 1, 5, 20] },
+    sens: { min: 0, max: 100, step: 1, ticks: [0, 50, 100] },
+    fpr: { min: 0, max: 30, step: 0.5, ticks: [0, 10, 20, 30] },
+    guess: { min: 0, max: 100, step: 1, ticks: [0, 25, 50, 75, 100] },
+  };
+  LABELS = ['Population', 'Sensitivity', 'False alarms', 'Predict', 'Reveal', 'Test again'];
+  PRESETS = [
+    { label: 'Very rare disease', base: 0.1, sens: 90, fpr: 9 },
+    { label: 'Excellent test', base: 1, sens: 99, fpr: 1 },
+    { label: 'Common condition', base: 20, sens: 90, fpr: 9 },
+  ];
+  rankH = null; order2 = null; idx = null;
+  timers = []; dragging = null; active = {}; h = {};
+  THEME_KEY = 'learning-modules-theme';  // before init(): class fields run in order, and init() reads the saved theme
+  state = this.init();
+
+  init() {
+    const N = 1000;
+    let seed = 1129;
+    const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
+    this.idx = Array.from({ length: N }, (_, i) => i);
+    const perm = shuffle(this.idx.slice());
+    this.rankH = new Array(N);
+    perm.forEach((p, k) => { this.rankH[p] = k; });
+    this.order2 = shuffle(this.idx.slice());
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch (e) {}
+    const keep = {};
+    ['step', 'maxStep', 'base', 'sens', 'fpr', 'guess', 'guessLocked'].forEach(k => { if (saved[k] !== undefined) keep[k] = saved[k]; });
+    return { ...this.defaults(), ...keep, dark: this.readDark() };
+  }
+  defaults() {
+    return { step: 1, maxStep: 1, base: 1, sens: 90, fpr: 9, guess: 50, guessLocked: false, tests: 1, phase: 'idle', sandbox: false, sb: null, onlyPos: true, hover: null };
+  }
+  // Reset and the light/dark switch work as on the MLT demo; the theme key is shared, so the choice carries across demos.
+  reset = () => { this.clearTimers(); this.dragging = null; this.setState({ ...this.defaults(), dark: this.state.dark }); try { window.scrollTo(0, 0); } catch (e) {} };
+  readDark() { try { return localStorage.getItem(this.THEME_KEY) === 'dark'; } catch (e) { return false; } }
+  toggleTheme = () => this.setState(s => { const dark = !s.dark; try { localStorage.setItem(this.THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {} document.documentElement.style.background = dark ? '#000000' : ''; return { dark }; });
+  componentDidMount() { if (this.state.dark) document.documentElement.style.background = '#000000'; }
+
+  componentDidUpdate() {
+    const s = this.state;
+    try { localStorage.setItem(this.KEY, JSON.stringify({ step: s.step, maxStep: s.maxStep, base: s.base, sens: s.sens, fpr: s.fpr, guess: s.guess, guessLocked: s.guessLocked })); } catch (e) {}
+  }
+  componentWillUnmount() { this.clearTimers(); }
+  clearTimers() { this.timers.forEach(t => clearTimeout(t)); this.timers = []; }
+
+  world(nH, sens, fpr) {
+    const N = 1000, tp = Math.round(sens * nH), fp = Math.round(fpr * (N - nH));
+    const pos = new Uint8Array(N);
+    let cs = 0, chh = 0;
+    for (const i of this.order2) {
+      if (this.rankH[i] < nH) { if (cs < tp) pos[i] = 1; cs++; }
+      else { if (chh < fp) pos[i] = 1; chh++; }
+    }
+    return { nH, tp, fn: nH - tp, fp, tn: N - nH - fp, npos: tp + fp, pos };
+  }
+  chain(n, base, sens, fpr) {
+    const out = [];
+    let prior = base / 100;
+    for (let k = 0; k < n; k++) {
+      const nH = k === 0 ? Math.round(base * 10) : Math.min(1000, Math.round(prior * 1000));
+      const w = this.world(nH, sens / 100, fpr / 100);
+      const post = w.npos ? w.tp / w.npos : prior;
+      out.push({ prior, w, post });
+      prior = post;
+    }
+    return out;
+  }
+
+  toPos(k, v) { const s = this.SPEC[k]; if (s.log) return (Math.log(v) - Math.log(s.min)) / (Math.log(s.max) - Math.log(s.min)); return (v - s.min) / (s.max - s.min); }
+  fromPos(k, p) {
+    const s = this.SPEC[k]; p = Math.min(1, Math.max(0, p));
+    let v;
+    if (s.log) { v = Math.exp(Math.log(s.min) + p * (Math.log(s.max) - Math.log(s.min))); v = Math.round(v * 10) / 10; }
+    else { v = s.min + p * (s.max - s.min); v = Math.round(v / s.step) * s.step; }
+    return Math.min(s.max, Math.max(s.min, +v.toFixed(2)));
+  }
+  nudge(k, v, d) {
+    const s = this.SPEC[k];
+    let st = s.step;
+    if (s.log) st = (d > 0 ? v < 1 : v <= 1) ? 0.1 : (d > 0 ? v < 5 : v <= 5) ? 0.5 : 1;
+    return Math.min(s.max, Math.max(s.min, +(v + d * st).toFixed(2)));
+  }
+  inSandbox(s) { return s.step === 6 && s.sandbox && !!s.sb; }
+  getP(k) { const s = this.state; if (k === 'guess') return s.guess; return this.inSandbox(s) ? s.sb[k] : s[k]; }
+  setP(k, v) { this.setState(s => (k !== 'guess' && this.inSandbox(s)) ? { sb: { ...s.sb, [k]: v } } : { [k]: v }); }
+  setFrom(k, e) { const r = e.currentTarget.getBoundingClientRect(); if (r.width) this.setP(k, this.fromPos(k, (e.clientX - r.left) / r.width)); }
+  handlers(k) {
+    if (!this.h[k]) this.h[k] = {
+      down: e => { if (!this.active[k]) return; e.preventDefault(); try { e.currentTarget.focus(); e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.dragging = k; this.setFrom(k, e); },
+      move: e => { if (this.dragging === k) this.setFrom(k, e); },
+      up: () => { this.dragging = null; },
+      key: e => {
+        if (!this.active[k]) return;
+        const d = (e.key === 'ArrowRight' || e.key === 'ArrowUp') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowDown') ? -1 : 0;
+        if (!d) return; e.preventDefault(); this.setP(k, this.nudge(k, this.getP(k), d));
+      },
+    };
+    return this.h[k];
+  }
+  ticks(k) {
+    return this.SPEC[k].ticks.map(t => { const p = this.toPos(k, t); return { label: t + '%', left: (p * 100).toFixed(2) + '%', shift: p <= 0 ? '0%' : p >= 1 ? '-100%' : '-50%' }; });
+  }
+
+  goH = [1, 2, 3, 4, 5, 6].map(n => () => this.goStep(n));
+  goStep(n) { this.clearTimers(); this.dragging = null; this.setState(s => ({ step: n, maxStep: Math.max(s.maxStep, n), phase: 'idle', hover: null, sandbox: n === 6 ? s.sandbox : false })); }
+  next = () => { if (this._nextDisabled) return; this.goStep(Math.min(6, this.state.step + 1)); };
+  back = () => this.goStep(Math.max(1, this.state.step - 1));
+  toggleLock = () => this.setState(s => ({ guessLocked: !s.guessLocked }));
+  setHover(k) { if (this.state.hover !== k) this.setState({ hover: k }); }
+  hov = { H: () => this.setHover('H'), EH: () => this.setHover('EH'), E: () => this.setHover('E'), HE: () => this.setHover('HE') };
+  unhover = () => this.setHover(null);
+  toggleSandbox = () => { this.clearTimers(); this.setState(s => s.sandbox ? { sandbox: false, hover: null, phase: 'idle' } : { sandbox: true, sb: { base: s.base, sens: s.sens, fpr: s.fpr }, onlyPos: true, hover: null, phase: 'idle' }); };
+  toggleOnlyPos = () => this.setState(s => ({ onlyPos: !s.onlyPos }));
+  presetH = this.PRESETS.map(p => () => this.setState({ sb: { base: p.base, sens: p.sens, fpr: p.fpr }, hover: null }));
+  resetTests = () => { this.clearTimers(); this.setState({ tests: 1, phase: 'idle' }); };
+  runTest = () => {
+    if (this.state.phase !== 'idle' || this._capped) return;
+    this.clearTimers();
+    this.setState({ phase: 'carry' });
+    this.timers.push(setTimeout(() => this.setState({ phase: 'population' }), 850));
+    this.timers.push(setTimeout(() => this.setState({ phase: 'tested' }), 1650));
+    this.timers.push(setTimeout(() => this.setState(s => ({ phase: 'idle', tests: s.tests + 1 })), 2450));
+  };
+
+  renderVals() {
+    const s = this.state, C = this.C, P = this.props || {};
+    const { RED, BLUE, INK, MUTED, FADE, INACT, W } = C;
+    const N = 1000;
+    const fmt = n => n.toLocaleString('en-US');
+    const sp = v => (Number.isInteger(v) ? v : v.toFixed(1)) + '%';
+    const step = s.step, sandbox = this.inSandbox(s);
+    const base = this.getP('base'), sens = this.getP('sens'), fpr = this.getP('fpr');
+
+    let w, mode, ch = null;
+    if (sandbox) { w = this.world(Math.round(base * 10), sens / 100, fpr / 100); mode = s.onlyPos ? 'filtered' : 'tested'; }
+    else if (step === 6) {
+      ch = this.chain(s.tests + 1, base, sens, fpr);
+      const cur = (s.phase === 'idle' || s.phase === 'carry') ? ch[s.tests - 1] : ch[s.tests];
+      w = cur.w;
+      mode = s.phase === 'population' ? 'untested' : s.phase === 'tested' ? 'tested' : 'filtered';
+    } else {
+      w = this.world(Math.round(base * 10), sens / 100, fpr / 100);
+      mode = ['untested', 'untested', 'sickOnly', 'tested', 'tested', 'filtered'][step];
+    }
+    const hover = (step === 5 || sandbox) ? s.hover : null;
+    const healthy = N - w.nH;
+    const post = w.npos ? w.tp / w.npos : NaN;
+    const postPct = isFinite(post) ? (post * 100).toFixed(1) + '%' : '—';
+
+    // dots
+    const rk = this.rankH, pos = w.pos;
+    let order = this.idx;
+    if ((P.dotLayout ?? 'Scattered') === 'Grouped') {
+      const tested = mode !== 'untested';
+      const grp = i => { const sick = rk[i] < w.nH; const p = tested && (mode !== 'sickOnly' || sick) ? pos[i] : 0; return (sick ? 0 : 2) + (p ? 0 : 1); };
+      const g = new Array(N); for (let i = 0; i < N; i++) g[i] = grp(i);
+      order = this.idx.slice().sort((a, b) => g[a] - g[b] || rk[a] - rk[b]);
+    }
+    const dots = new Array(N);
+    for (let j = 0; j < N; j++) {
+      const i = order[j], sick = rk[i] < w.nH, p = pos[i] === 1;
+      const tl = sick ? (p ? [RED, RED] : [RED, W]) : (p ? [INK, INK] : [INK, W]);
+      let c;
+      if (hover === 'H') c = sick ? [RED, W] : [FADE, W];
+      else if (hover === 'EH') c = sick ? tl : [FADE, W];
+      else if (hover === 'E') c = p ? tl : [FADE, W];
+      else if (hover === 'HE') c = p ? (sick ? tl : [INACT, INACT]) : [FADE, W];
+      else if (mode === 'untested') c = sick ? [RED, W] : [INK, W];
+      else if (mode === 'sickOnly') c = sick ? tl : [INACT, W];
+      else if (mode === 'tested') c = tl;
+      else c = p ? tl : [FADE, W];
+      dots[j] = { bd: c[0], bg: c[1] };
+    }
+
+    // tree
+    const tw = n => Math.max(1, n / N * 26).toFixed(2) + 'px';
+    const st2 = mode !== 'untested', st3 = mode === 'tested' || mode === 'filtered';
+    const negOp = mode === 'filtered' ? 0.2 : 1;
+    const hl = { H: ['has'], EH: ['hasPos'], E: ['hasPos', 'notPos'], HE: ['hasPos'] }[hover];
+    const br = (name, n, vis, neg) => { let op = vis ? (neg ? negOp : 1) : 0; if (hl && vis) op = hl.includes(name) ? 1 : 0.12; return { w: tw(n), op }; };
+    const tree = {
+      has: br('has', w.nH, true), not: br('not', healthy, true),
+      hasPos: br('hasPos', w.tp, st2), hasNeg: br('hasNeg', w.fn, st2, true),
+      notPos: br('notPos', w.fp, st3), notNeg: br('notNeg', w.tn, st3, true),
+      l: { has: `Has it · ${fmt(w.nH)}`, not: `Doesn't · ${fmt(healthy)}`, hasPos: `+ ${fmt(w.tp)} caught`, hasNeg: `− ${fmt(w.fn)} missed`, notPos: `+ ${fmt(w.fp)} false alarms`, notNeg: `− ${fmt(w.tn)} cleared` },
+    };
+
+    // sliders
+    const act = {};
+    let keys;
+    if (sandbox) { keys = ['base', 'sens', 'fpr']; act.base = act.sens = act.fpr = true; }
+    else if (step === 1) { keys = ['base']; act.base = true; }
+    else if (step === 2) { keys = ['base', 'sens']; act.sens = true; }
+    else if (step === 3) { keys = ['base', 'sens', 'fpr']; act.fpr = true; }
+    else if (step === 4) { keys = ['guess', 'base', 'sens', 'fpr']; act.guess = !s.guessLocked; }
+    else if (step === 5) keys = ['base', 'sens', 'fpr'];
+    else keys = ['sens', 'fpr'];
+    this.active = act;
+    const hlS = { H: ['base'], EH: ['sens'], E: ['sens', 'fpr'] }[hover] || [];
+    const info = {
+      base: { label: 'Base rate', term: 'P(H)', termColor: RED, color: RED, freq: `${fmt(Math.round(base * 10))} of 1,000`, pct: sp(base) },
+      sens: { label: 'Sensitivity', term: 'P(E | H)', termColor: MUTED, color: INK, freq: `${fmt(w.tp)} of ${fmt(w.nH)}`, pct: sp(sens) },
+      fpr: { label: 'False positive rate', term: 'P(E | not H)', termColor: MUTED, color: INK, freq: `${fmt(w.fp)} of ${fmt(healthy)}`, pct: sp(fpr) },
+      guess: { label: 'Your guess', term: '', termColor: MUTED, color: BLUE, freq: `About ${Math.round(s.guess / 100 * w.npos)} of ${w.npos}`, pct: sp(s.guess) },
+    };
+    const sliders = keys.map(k => {
+      const a = !!act[k], v = this.getP(k), hx = this.handlers(k), on = hlS.includes(k);
+      return {
+        ...info[k], key: k, pos: (this.toPos(k, v) * 100).toFixed(2) + '%',
+        cursor: a ? 'pointer' : 'default', thumbBg: a ? info[k].color : W,
+        labelColor: (a || k === 'guess') ? INK : MUTED, stateText: a ? '' : 'locked',
+        frame: on ? INK : 'rgba(0,0,0,0)', bgc: on ? '#F3F3F3' : W,
+        showTicks: a, ticks: this.ticks(k), tab: a ? 0 : -1,
+        down: hx.down, move: hx.move, up: hx.up, keydown: hx.key,
+        showLock: k === 'guess', onLock: this.toggleLock,
+        lockLabel: s.guessLocked ? 'Change my guess' : 'Lock in my guess',
+        lockBg: s.guessLocked ? W : INK, lockFg: s.guessLocked ? INK : W,
+      };
+    });
+
+    // copy
+    let headline, body, status;
+    if (sandbox) {
+      headline = 'Sandbox: every slider is unlocked.';
+      body = 'Try a preset, or set up your own case and watch the answer move.';
+      status = w.npos ? `${fmt(w.tp)} of ${fmt(w.npos)} positive testers have it · ${postPct}` : 'No one tests positive';
+    } else if (step === 1) {
+      headline = 'Start with 1,000 people. A few of them have the condition.';
+      body = `Before any evidence, the base rate is your belief: ${fmt(w.nH)} out of 1,000 people (${sp(base)}).`;
+      status = `${fmt(w.nH)} of 1,000 have the condition`;
+    } else if (step === 2) {
+      headline = 'The test catches most real cases.';
+      body = `Of the ${fmt(w.nH)} people who have it, ${fmt(w.tp)} test positive and ${fmt(w.fn)} ${w.fn === 1 ? 'is' : 'are'} missed.`;
+      status = `${fmt(w.tp)} of ${fmt(w.nH)} caught · ${fmt(w.fn)} missed`;
+    } else if (step === 3) {
+      headline = 'The test also flags healthy people.';
+      body = `Of the ${fmt(healthy)} healthy people, ${fmt(w.fp)} test positive anyway. These are false alarms.`;
+      status = `${fmt(w.fp)} of ${fmt(healthy)} healthy people test positive`;
+    } else if (step === 4) {
+      headline = "You tested positive. What's the chance you actually have the condition?";
+      body = 'Set your guess and lock it in. The answer comes next.';
+      status = `${fmt(w.npos)} of 1,000 test positive. You are one of them.`;
+    } else if (step === 5) {
+      headline = `${fmt(w.tp)} of ${fmt(w.npos)} people who tested positive actually have it.`;
+      body = `That is ${postPct}. Everyone who tested negative has faded out; you are somewhere in what remains.`;
+      status = `${fmt(w.tp)} of ${fmt(w.npos)} positive testers have it · ${postPct}`;
+    } else {
+      headline = 'You take a second, independent test. It is also positive.';
+      body = "Picture 1,000 people in your position. Yesterday's posterior becomes today's prior.";
+      const prev = ch[s.tests - 1];
+      if (s.phase === 'carry') status = `Posterior ${(prev.post * 100).toFixed(1)}% becomes the new prior`;
+      else if (s.phase === 'population') status = `New prior: ${fmt(w.nH)} of 1,000 have it`;
+      else if (s.phase === 'tested') status = `Test ${s.tests + 1}: ${fmt(w.npos)} of 1,000 test positive`;
+      else status = `After test ${s.tests}: ${fmt(w.tp)} of ${fmt(w.npos)} have it · ${postPct}`;
+    }
+    const statusLeft = step === 6 && !sandbox ? `Test ${s.phase === 'idle' || s.phase === 'carry' ? s.tests : s.tests + 1} · 1,000 people` : '1,000 people';
+
+    // compare
+    const gp = s.guess, tv = isFinite(post) ? post * 100 : 0;
+    const shift = x => x < 30 ? '0%' : x > 70 ? '-100%' : '-50%';
+    const diff = Math.round(gp - tv);
+    const cmp = {
+      guessPos: gp + '%', truthPos: tv.toFixed(2) + '%',
+      gapLeft: Math.min(gp, tv).toFixed(2) + '%', gapW: Math.abs(gp - tv).toFixed(2) + '%',
+      guessLabel: `You: about ${Math.round(gp / 100 * w.npos)} of ${w.npos} · ${gp}%`,
+      truthLabel: `Actual: ${w.tp} of ${w.npos} · ${postPct}`,
+      guessShift: shift(gp), truthShift: shift(tv),
+      note: Math.abs(diff) <= 3 ? 'Your guess was within 3 points of the answer.' : `Your guess was ${Math.abs(diff)} points ${diff > 0 ? 'above' : 'below'} the answer.`,
+    };
+
+    // formula
+    const term = (key, val) => ({ val, bg: hover === key ? '#EFEFEF' : 'rgba(0,0,0,0)', line: hover === key ? INK : '#D6D6D6', enter: this.hov[key] });
+    const f = {
+      HE: term('HE', `${fmt(w.tp)} of ${fmt(w.npos)}`), EH: term('EH', `${fmt(w.tp)} of ${fmt(w.nH)}`),
+      H: term('H', `${fmt(w.nH)} of 1,000`), E: term('E', `${fmt(w.npos)} of 1,000`), leave: this.unhover,
+      result: `= ${fmt(w.tp)} of ${fmt(w.npos)} · ${postPct}`,
+      dec: `= ${w.nH ? (w.tp / w.nH).toFixed(2) : '—'} × ${(w.nH / N).toFixed(3)} ÷ ${(w.npos / N).toFixed(3)}`,
+    };
+
+    // belief (step 6)
+    let belief = { rows: [], marks: [], caret: '0%', busy: true, cursor: 'default', btn: '', btnBg: INACT, capped: false };
+    if (ch) {
+      const busy = s.phase !== 'idle';
+      const rows = [{ label: 'Before testing', note: '', freq: `${fmt(ch[0].w.nH)} of 1,000`, pct: sp(base), color: MUTED }];
+      for (let k = 0; k < s.tests; k++) rows.push({ label: `After test ${k + 1}`, note: '', freq: `${fmt(ch[k].w.tp)} of ${fmt(ch[k].w.npos)}`, pct: (ch[k].post * 100).toFixed(1) + '%', color: MUTED });
+      const last = rows[rows.length - 1];
+      last.color = INK;
+      if (busy) { last.note = '→ prior for next test'; rows.push({ label: `After test ${s.tests + 1}`, note: '', freq: 'testing…', pct: '', color: MUTED }); }
+      const marks = [{ pos: base + '%', label: '0', color: MUTED }];
+      for (let k = 0; k < s.tests; k++) marks.push({ pos: (ch[k].post * 100).toFixed(2) + '%', label: String(k + 1), color: k === s.tests - 1 ? RED : MUTED });
+      const caretP = busy ? ch[s.tests].prior : ch[s.tests - 1].prior;
+      const capped = ch[s.tests - 1].post >= 0.995 || s.tests >= 8;
+      this._capped = capped;
+      const dis = busy || capped;
+      belief = { rows, marks, caret: (caretP * 100).toFixed(2) + '%', busy: dis, cursor: dis ? 'default' : 'pointer', btn: busy ? 'Testing…' : `Take test ${s.tests + 1}`, btnBg: dis ? INACT : INK, capped: capped && !busy };
+    }
+
+    const sb = s.sb || {};
+    const presets = this.PRESETS.map((p, i) => { const on = sb.base === p.base && sb.sens === p.sens && sb.fpr === p.fpr; return { label: p.label, apply: this.presetH[i], bg: on ? INK : W, fg: on ? W : INK }; });
+
+    const requireGuess = P.requireGuess ?? true;
+    const nextDisabled = step === 4 && requireGuess && !s.guessLocked;
+    this._nextDisabled = nextDisabled;
+
+    return {
+      progress: this.LABELS.map((label, i) => {
+        const n = i + 1, cur = n === step, seen = n <= s.maxStep;
+        return { num: String(n).padStart(2, '0'), label, go: this.goH[i], disabled: !seen, cursor: seen ? 'pointer' : 'default', border: cur ? '2px solid #111111' : seen ? '1px solid #111111' : '1px solid #D6D6D6', pad: cur ? '9px' : '10px', color: seen ? INK : '#9A9A9A' };
+      }),
+      statusLeft, status, dots, tree, showTree: P.showTree ?? true,
+      stepLabel: sandbox ? 'Step 6 of 6 · Sandbox' : `Step ${step} of 6`,
+      showScenario: step === 1, headline, body,
+      showCompare: step === 5, cmp,
+      showBelief: step === 6 && !sandbox, belief, runTest: this.runTest, resetTests: this.resetTests,
+      showSandbox: sandbox, presets, toggleOnlyPos: this.toggleOnlyPos, onlyPosMark: s.onlyPos ? INK : W,
+      showFormula: step === 5 || sandbox, f,
+      sliders,
+      showSandboxToggle: step === 6, toggleSandbox: this.toggleSandbox,
+      sw: { bg: s.sandbox ? INK : W, knob: s.sandbox ? W : INK, left: s.sandbox ? '18px' : '2px' },
+      showTakeaway: step === 6 && !sandbox && s.tests >= 2,
+      showBack: step > 1, back: this.back,
+      showNext: step < 6, next: this.next, nextDisabled, nextCursor: nextDisabled ? 'default' : 'pointer', nextBg: nextDisabled ? INACT : INK,
+      nextLabel: step < 6 ? `Next: ${this.LABELS[step]}` : '',
+      themeFilter: s.dark ? 'invert(1) hue-rotate(180deg)' : 'none', themeLabel: s.dark ? 'Light' : 'Dark', toggleTheme: this.toggleTheme, reset: this.reset,
+    };
+  }
+}
+</script>
+
+
+</body>
+</html>
