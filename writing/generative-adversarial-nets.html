@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Generative Adversarial Nets, Explained — Nima Yavari</title>
+<meta name="description" content="A walk through the 2014 GAN paper: the minimax game, the best discriminator, why the only equilibrium is the data itself, and how training works in practice." />
+<link rel="canonical" href="https://n9e6y.com/writing/generative-adversarial-nets.html" />
+<meta name="author" content="Nima Yavari" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Nima Yavari" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content="Generative Adversarial Nets, Explained — Nima Yavari" />
+<meta property="og:description" content="A walk through the 2014 GAN paper: the minimax game, the best discriminator, why the only equilibrium is the data itself, and how training works in practice." />
+<meta property="og:url" content="https://n9e6y.com/writing/generative-adversarial-nets.html" />
+<meta property="og:image" content="https://n9e6y.com/assets/og/generative-adversarial-nets.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Generative Adversarial Nets, Explained — Nima Yavari" />
+<meta property="article:published_time" content="2026-12-22" />
+<meta property="article:author" content="https://n9e6y.com/about.html" />
+<meta property="article:tag" content="Paper notes" />
+<meta property="article:tag" content="Generative models" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@n9e6y" />
+<meta name="twitter:creator" content="@n9e6y" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "Generative Adversarial Nets, Explained",
+      "description": "A walk through the 2014 GAN paper: the minimax game, the best discriminator, why the only equilibrium is the data itself, and how training works in practice.",
+      "url": "https://n9e6y.com/writing/generative-adversarial-nets.html",
+      "datePublished": "2026-12-22",
+      "keywords": ["Paper notes", "Generative models"],
+      "author": { "@type": "Person", "@id": "https://n9e6y.com/#person", "name": "Nima Yavari", "url": "https://n9e6y.com/" },
+      "mainEntityOfPage": "https://n9e6y.com/writing/generative-adversarial-nets.html",
+      "dateModified": "2026-12-22",
+      "inLanguage": "en",
+      "image": "https://n9e6y.com/assets/og/generative-adversarial-nets.png",
+      "publisher": { "@type": "Person", "@id": "https://n9e6y.com/#person", "name": "Nima Yavari", "url": "https://n9e6y.com/" },
+      "about": {
+        "@type": "ScholarlyArticle",
+        "name": "Generative Adversarial Nets",
+        "url": "https://arxiv.org/abs/1406.2661",
+        "datePublished": "2014-06",
+        "author": [
+          { "@type": "Person", "name": "Ian J. Goodfellow" },
+          { "@type": "Person", "name": "Jean Pouget-Abadie" },
+          { "@type": "Person", "name": "Mehdi Mirza" },
+          { "@type": "Person", "name": "Bing Xu" },
+          { "@type": "Person", "name": "David Warde-Farley" },
+          { "@type": "Person", "name": "Sherjil Ozair" },
+          { "@type": "Person", "name": "Aaron Courville" },
+          { "@type": "Person", "name": "Yoshua Bengio" }
+        ]
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://n9e6y.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Writing", "item": "https://n9e6y.com/blog.html" },
+        { "@type": "ListItem", "position": 3, "name": "Generative Adversarial Nets, Explained", "item": "https://n9e6y.com/writing/generative-adversarial-nets.html" }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nima-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="/assets/brand.css" />
+<link rel="stylesheet" href="/assets/charts.css" />
+<!-- Math: LaTeX in the page (\( … \) inline, \[ … \] display), typeset by a local copy of KaTeX at the end of <body>. -->
+<link rel="stylesheet" href="/assets/katex/katex.min.css" />
+<style>
+  .art-head .eyebrow { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+  .art-head .eyebrow a { color: var(--ink); text-decoration: none; }
+  .art-head h1 { margin-top: 24px; font-size: clamp(52px, 8vw, 96px); letter-spacing: -0.045em; line-height: 0.95; max-width: 14ch; text-wrap: balance; }
+  .art-head .deck { margin: 24px 0 0; font-size: clamp(20px, 2.2vw, 24px); line-height: 1.45; max-width: 40ch; color: var(--muted); }
+
+  .report { margin-top: 64px; }
+  .report .h2 { margin-top: 0; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.035em; line-height: 1.05; }
+  .report .prose p:first-child { margin-top: 24px; }
+  .report .fig + .prose p:first-child, .report .tbl-fig + .prose p:first-child { margin-top: 40px; }
+
+  /* Math. KaTeX's default 1.21em is large next to 19px prose; display equations scroll sideways on phones. */
+  .katex { font-size: 1.08em; }
+  .eq { margin: 32px 0 0; max-width: 760px; }
+  .eq .katex-display { margin: 0; padding: 4px 0; overflow-x: auto; overflow-y: hidden; }
+  .eq.boxed { padding: 20px 24px; border: 1px solid var(--line2); border-radius: 6px; }
+
+  /* Lists: ledger rows, no numbers. */
+  ul.ledger { list-style: none; margin: 32px 0 0; padding: 0; max-width: 760px; border-top-color: var(--line2); }
+  .ledger li { font-size: 18px; line-height: 1.6; text-wrap: pretty; }
+  .ledger li b { font-weight: 600; }
+  /* Two-column rows: a name on the left, what it means on the right. */
+  ul.ledger.pairs li > span { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 24px; width: 100%; }
+  @media (max-width: 720px) { ul.ledger.pairs li > span { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Discriminative vs generative: two short ledgers side by side. */
+  .vs { margin-top: 32px; max-width: 880px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 40px; }
+  .vs h3 { padding-bottom: 12px; border-bottom: 1px solid var(--ink); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .vs ul { list-style: none; margin: 0 0 24px; padding: 0; }
+  .vs li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.5; }
+
+  /* A stated goal or result: an ink rule on the left, like the judge's note on test-badger. */
+  .result { margin: 40px 0 0; padding-left: 24px; border-left: 2px solid var(--ink); max-width: 68ch; font-size: clamp(20px, 2vw, 24px); line-height: 1.45; letter-spacing: -0.015em; text-wrap: pretty; }
+  .result b { font-weight: 600; }
+
+  /* Tables: Table 1, the minimax terms, Table 2. Ink rule on top, hairlines between rows. */
+  .tbl { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); font-variant-numeric: tabular-nums; }
+  .tbl th { padding: 10px 16px 10px 0; text-align: left; vertical-align: bottom; font: 400 11px/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line2); }
+  .tbl td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; font-size: 16px; line-height: 1.45; }
+  .tbl .n { text-align: right; white-space: nowrap; }
+  .tbl tr.focus td { font-weight: 600; }
+  .tbl td.best { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .tbl-fig { margin-top: 40px; max-width: 760px; }
+  .terms td:first-child { white-space: nowrap; }
+  /* Table 2 is wide: it keeps a readable width and scrolls sideways when the column is narrower. */
+  .tbl-scroll { overflow-x: auto; }
+  .cmp { min-width: 760px; }
+  .cmp th:first-child, .cmp td:first-child { width: 112px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .cmp td { font-size: 14px; color: var(--muted); }
+  .cmp td:last-child, .cmp th:last-child { color: var(--ink); }
+  .cmp th:last-child { font-weight: 600; }
+
+  /* Algorithm 1, set as in the paper: keywords bold, the loop bodies indented with a hairline. */
+  .algo { margin-top: 32px; max-width: 760px; padding: 24px; border: 1px solid var(--line2); border-radius: 6px; font-size: 16px; line-height: 1.55; }
+  .algo .head { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .algo .head b { color: var(--ink); }
+  .algo p { margin: 6px 0; }
+  .algo .in { margin-left: 6px; padding-left: 20px; border-left: 1px solid var(--line2); }
+  .algo .katex-display { margin: 10px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+
+  /* Pictures from the paper: real samples, the only things here that can't be drawn. Hairline frame for the dark theme. */
+  .pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px; }
+  .pics > div { display: flex; flex-direction: column; gap: 10px; }
+  .pics img, .strip img { display: block; width: 100%; height: auto; border: 1px solid var(--line2); border-radius: 6px; }
+  .pics span { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* Schematic: the two networks. */
+  .net .m { font-family: KaTeX_Math, serif; font-style: italic; font-size: 17px; }
+  .net .r { font-family: KaTeX_Main, serif; font-size: 17px; }
+  .net .sub { font-size: 12px; }
+
+  /* Figure: training, pictured. Four panels in a row, two by two on phones. */
+  .train { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
+  .train svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .train .map line { stroke: var(--g4); stroke-width: .8; }
+  .train .map path { fill: var(--g4); }
+  .train .axis { stroke: var(--ink); stroke-width: 1; }
+  .train .disc { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3.5 2.5; }
+  .train .pg { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round; }
+  .train .pdata circle { fill: var(--ink); }
+  .train .var { font-family: KaTeX_Math, serif; font-style: italic; font-size: 14px; fill: var(--ink); }
+  .train .cap { margin-top: 10px; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  .train .cap b { display: block; font-weight: 600; color: var(--ink); }
+  .legend { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; color: var(--muted); }
+  .legend > span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend > span > span { display: inline; }
+  .legend svg { flex: none; }
+  @media (max-width: 560px) { .train { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* Figures wipe in with the same slow, soft timing as the other posts; schematics fade instead of wiping,
+     and the four training panels fade in one after another. */
+  .report { --wipe-time: 1.8s; --wipe-ease: cubic-bezier(.4, 0, .2, 1); }
+  .js .fig .diagram, .js .fig .train > div { opacity: 0; transition: opacity var(--wipe-time) ease-out; }
+  .js .fig.drawn .diagram, .js .fig.drawn .train > div { opacity: 1; }
+  .js .fig .train > div:nth-child(2) { transition-delay: .45s; }
+  .js .fig .train > div:nth-child(3) { transition-delay: .9s; }
+  .js .fig .train > div:nth-child(4) { transition-delay: 1.35s; }
+
+  .closing { margin: 40px 0 0; max-width: 680px; padding-top: 24px; border-top: 1px solid var(--ink); font-size: clamp(22px, 2.4vw, 28px); line-height: 1.35; letter-spacing: -0.02em; text-wrap: pretty; }
+  .post-foot { margin-top: 96px; max-width: 760px; padding-top: 16px; border-top: 1px solid var(--line2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-family: var(--mono); font-size: 12px; }
+  .post-foot a { text-decoration: none; }
+  .post-foot a:hover { text-decoration: underline; }
+
+  /* Long equations still scroll on phones; a slightly smaller size and tighter boxes let most of them fit. */
+  @media (max-width: 720px) {
+    .eq .katex-display > .katex, .algo .katex-display > .katex { font-size: .94em; }
+    .eq.boxed { padding: 14px 12px; }
+    .eq.boxed .katex-display > .katex { font-size: .86em; }
+    .algo { padding: 16px 14px; }
+    .algo .in { margin-left: 2px; padding-left: 12px; }
+  }
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0dd999d5-f85f-4412-ba89-895b9a661430" data-domains="n9e6y.com"></script>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <a href="/" class="brand" aria-label="n9e6y — home"><span class="ney">n<span class="ney-x"><span>9</span></span>e<span class="ney-x"><span>6</span></span>y</span></a>
+    <nav aria-label="Main">
+      <span class="nav-links" id="nav-links">
+        <a href="/works.html">Work</a>
+        <a href="/blog.html" aria-current="page">Writing</a>
+        <a href="/about.html">About</a>
+      </span>
+      <button data-umami-event="theme-toggle" id="theme-toggle" aria-label="Toggle theme"><span class="half"></span><span class="label">Dark</span></button>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <header class="art-head" style="padding-top:clamp(48px,8vw,96px)" data-reveal>
+      <div class="eyebrow"><a href="/blog.html">← Writing</a><span class="tag">Paper notes</span><span class="tag">Generative models</span><span>22 Dec 2026</span><span>11 min read</span></div>
+      <h1>Generative Adversarial Nets, Explained</h1>
+      <p class="deck">A walk through the 2014 paper by Goodfellow et al., in the order of my class presentation: the game, why its only equilibrium is the data itself, and how it's trained.</p>
+      <hr class="rule" />
+    </header>
+
+    <div class="report">
+      <nav class="toc" aria-label="Contents">
+        <div class="eyebrow">Contents</div>
+        <a href="#real">Which images are real?</a>
+        <a href="#hard">Why generative models were hard</a>
+        <a href="#idea">Counterfeiters and police</a>
+        <a href="#setup">The setup</a>
+        <a href="#game">The minimax game</a>
+        <a href="#best-d">The best discriminator</a>
+        <a href="#optimum">The global optimum</a>
+        <a href="#pictured">Training, pictured</a>
+        <a href="#converge">Does it converge?</a>
+        <a href="#algorithm">The algorithm</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#tradeoffs">Trade-offs</a>
+        <a href="#next">What comes next</a>
+      </nav>
+      <article>
+        <div class="prose">
+          <p style="margin-top:0">This month I presented <a data-umami-event="paper-arxiv" href="https://arxiv.org/abs/1406.2661" target="_blank" rel="noopener"><i>Generative Adversarial Nets</i></a> for a class. The paper is by Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville and Yoshua Bengio, from the Université de Montréal, and appeared at NIPS 2014.</p>
+          <p>This post follows my slides in the same order, with a little more room for the math. The equations are the paper's. Where I add a step of my own to get from one line to the next, I say so.</p>
+        </div>
+
+        <section id="real" style="margin-top:96px">
+          <h2 class="h2">Which images are real?</h2>
+          <div class="prose"><p>I opened the talk with this question. Each grid below mixes samples drawn from a trained model with real training images.</p></div>
+
+          <figure class="fig">
+            <div class="fig-head">
+              <div class="eyebrow"><span>Figure · Samples</span><span>From the paper</span></div>
+              <h3 class="h3">Only the outlined column on the right is real.</h3>
+            </div>
+            <div class="fig-body pics">
+              <div><img src="/img/gan/samples-mnist.jpg" alt="A grid of handwritten digits, four rows of six. The first five in each row were generated by the model; the outlined sixth is a real MNIST image." width="1460" height="992" loading="lazy" /><span>MNIST</span></div>
+              <div><img src="/img/gan/samples-tfd.jpg" alt="A grid of grey face images, four rows of six. The first five in each row were generated by the model; the outlined sixth is a real face from the Toronto Face Database." width="1460" height="987" loading="lazy" /><span>Toronto Face Database</span></div>
+            </div>
+            <figcaption><span>Goodfellow et al. (2014), Figure 2. Each real image is the training example nearest to the generated sample beside it.</span></figcaption>
+          </figure>
+
+          <div class="prose"><p>The real column isn't chosen at random. Each real image is the closest training example to the generated sample next to it. If the model had only memorised its training set, the two would look the same. They don't, so the model has learned something about what digits and faces look like rather than copying them.</p></div>
+        </section>
+
+        <section id="hard">
+          <h2 class="h2">Why generative models were hard</h2>
+          <div class="prose"><p>The paper starts from a broad goal: deep learning should represent probability distributions over the kinds of data we care about, such as natural images, speech audio and natural-language symbols. In 2014 the two halves of that goal were in very different places.</p></div>
+
+          <div class="vs">
+            <div>
+              <h3>Discriminative models</h3>
+              <ul>
+                <li>Map a high-dimensional input to a class label</li>
+                <li>Striking successes</li>
+                <li>Backpropagation, dropout, piecewise linear units with well-behaved gradients</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Deep generative models</h3>
+              <ul>
+                <li>Less impact so far</li>
+                <li>Maximum likelihood needs many intractable probabilistic computations</li>
+                <li>Hard to exploit piecewise linear units</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="prose"><p>Each existing family of generative models paid for its power somewhere:</p></div>
+          <ul class="ledger pairs">
+            <li><span><b>RBMs, deep Boltzmann machines</b><span>The partition function and its gradient are intractable; MCMC estimates suffer from poor mixing.</span></span></li>
+            <li><span><b>Deep belief networks</b><span>Inherit the difficulties of both undirected and directed models.</span></span></li>
+            <li><span><b>Score matching, NCE</b><span>Need the density specified analytically up to a normalization constant.</span></span></li>
+            <li><span><b>Generative stochastic networks</b><span>Need a Markov chain to draw samples.</span></span></li>
+          </ul>
+
+          <p class="result"><b>The goal:</b> train with backprop only, and sample with forward propagation only.</p>
+        </section>
+
+        <section id="idea">
+          <h2 class="h2">Counterfeiters and police</h2>
+          <div class="prose"><p>The paper's idea fits in one analogy. There are two players:</p></div>
+          <ul class="ledger pairs">
+            <li><span><b>Generative model \(G\)</b><span>A team of counterfeiters. It produces fake currency and tries to use it without being caught.</span></span></li>
+            <li><span><b>Discriminative model \(D\)</b><span>The police. It tries to detect the counterfeit currency.</span></span></li>
+          </ul>
+          <div class="prose">
+            <p>Competition drives both to get better, until the counterfeits can't be told apart from the genuine articles.</p>
+            <p>The paper studies the special case it calls <i>adversarial nets</i>, where \(G\) and \(D\) are both multilayer perceptrons. Then both can be trained with backpropagation and dropout alone, and sampling from \(G\) is a single forward pass: no approximate inference and no Markov chains. That is exactly the goal from the previous section.</p>
+          </div>
+        </section>
+
+        <section id="setup">
+          <h2 class="h2">The setup</h2>
+          <div class="prose"><p>Three pieces make the game concrete:</p></div>
+          <ul class="ledger pairs">
+            <li><span><b>Noise prior</b><span>\(\boldsymbol{z} \sim p_{\boldsymbol{z}}(\boldsymbol{z})\), a prior on input noise variables.</span></span></li>
+            <li><span><b>Generator</b><span>\(G(\boldsymbol{z}; \theta_g)\), a differentiable multilayer perceptron that maps noise to data space. Its samples define a distribution \(p_g\).</span></span></li>
+            <li><span><b>Discriminator</b><span>\(D(\boldsymbol{x}; \theta_d)\), a multilayer perceptron that outputs a single scalar: the probability that \(\boldsymbol{x}\) came from the data rather than from \(p_g\).</span></span></li>
+          </ul>
+
+          <figure class="fig">
+            <div class="fig-head">
+              <div class="eyebrow"><span>Figure · The two networks</span><span>Schematic</span></div>
+              <h3 class="h3">The discriminator sees both real and generated samples.</h3>
+            </div>
+            <div class="fig-body"><div class="fig-chart" style="overflow-x:auto">
+<svg class="diagram net" viewBox="0 0 760 222" role="img" aria-label="Noise z drawn from the prior p_z goes into the generator G, which outputs a fake sample G(z). A real sample x is drawn from p_data. Both go into the discriminator D, which outputs D(x), the probability that its input is real." style="min-width:600px"><g style="font-family:var(--mono); font-size:12px; fill:var(--ink);">
+<rect x="0.5" y="20.5" width="130" height="64" rx="4" style="fill:var(--paper); stroke:var(--line2);"></rect><text x="14" y="46">Noise</text><text x="14" y="70"><tspan class="m">z</tspan><tspan class="r"> ∼ </tspan><tspan class="m">p</tspan><tspan class="m sub" dy="4">z</tspan><tspan class="r" dy="-4">(</tspan><tspan class="m">z</tspan><tspan class="r">)</tspan></text>
+<line x1="131" y1="52" x2="163" y2="52" style="stroke:var(--ink);"></line><path d="M170,52 L163,48 L163,56 Z" style="fill:var(--ink);"></path>
+<rect x="170.5" y="20.5" width="110" height="64" rx="4" style="fill:var(--paper); stroke:var(--line2);"></rect><text x="184" y="48"><tspan class="m">G</tspan></text><text x="184" y="70" style="fill:var(--muted); font-size:11px;">generator</text>
+<line x1="281" y1="52" x2="313" y2="52" style="stroke:var(--ink);"></line><path d="M320,52 L313,48 L313,56 Z" style="fill:var(--ink);"></path>
+<rect x="320.5" y="20.5" width="130" height="64" rx="4" style="fill:var(--paper); stroke:var(--line2);"></rect><text x="334" y="46">Fake sample</text><text x="334" y="70"><tspan class="m">G</tspan><tspan class="r">(</tspan><tspan class="m">z</tspan><tspan class="r">)</tspan></text>
+<rect x="320.5" y="136.5" width="130" height="64" rx="4" style="fill:var(--paper); stroke:var(--line2);"></rect><text x="334" y="162">Real sample</text><text x="334" y="186"><tspan class="m">x</tspan><tspan class="r"> ∼ </tspan><tspan class="m">p</tspan><tspan class="r sub" dy="4">data</tspan></text>
+<path d="M451,52 H476 V168 H451" style="fill:none; stroke:var(--ink);"></path>
+<line x1="476" y1="110" x2="493" y2="110" style="stroke:var(--ink);"></line><path d="M500,110 L493,106 L493,114 Z" style="fill:var(--ink);"></path>
+<rect x="500.5" y="78.5" width="110" height="64" rx="4" style="fill:var(--ink); stroke:var(--ink);"></rect><text x="514" y="106"><tspan class="m" style="fill:var(--paper);">D</tspan></text><text x="514" y="128" style="fill:var(--paper); font-size:11px; opacity:.75;">discriminator</text>
+<line x1="611" y1="110" x2="633" y2="110" style="stroke:var(--ink);"></line><path d="M640,110 L633,106 L633,114 Z" style="fill:var(--ink);"></path>
+<text x="648" y="106"><tspan class="m">D</tspan><tspan class="r">(</tspan><tspan class="m">x</tspan><tspan class="r">)</tspan></text><text x="648" y="126" style="fill:var(--muted); font-size:11px;">P(input is real)</text>
+</g></svg>
+            </div></div>
+            <figcaption><span>Ink = the discriminator, the only network that ever sees real data.</span></figcaption>
+          </figure>
+
+          <div class="prose"><p>The paper's Figure 1 draws the generator as arrows from a line of evenly spread \(\boldsymbol{z}\) values up to a line of \(\boldsymbol{x}\) values: the map \(\boldsymbol{x} = G(\boldsymbol{z})\) bunches the noise together where \(p_g\) is high. I've redrawn that figure in full a few sections down.</p></div>
+        </section>
+
+        <section id="game">
+          <h2 class="h2">The minimax game</h2>
+          <div class="prose"><p>\(D\) and \(G\) play a two-player minimax game with value function \(V(D, G)\):</p></div>
+          <div class="eq boxed">\[\begin{aligned} \min_G \max_D V(D, G) = {} &amp; \mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}(\boldsymbol{x})}\big[\log D(\boldsymbol{x})\big] \\ &amp; + \mathbb{E}_{\boldsymbol{z} \sim p_{\boldsymbol{z}}(\boldsymbol{z})}\big[\log\big(1 - D(G(\boldsymbol{z}))\big)\big] \end{aligned}\]</div>
+          <div class="prose"><p>Read it one term at a time:</p></div>
+
+          <div class="tbl-fig">
+            <table class="tbl terms">
+              <thead><tr><th>Term</th><th>Player</th><th>What it wants</th></tr></thead>
+              <tbody>
+              <tr><td>\(\log D(\boldsymbol{x})\)</td><td>\(D\)</td><td>Assign the correct label to training examples: \(D(\boldsymbol{x})\) close to 1.</td></tr>
+              <tr><td>\(\log\big(1 - D(G(\boldsymbol{z}))\big)\)</td><td>\(D\)</td><td>Assign the correct label to samples from \(G\): \(D(G(\boldsymbol{z}))\) close to 0.</td></tr>
+              <tr><td>\(\min_G\)</td><td>\(G\)</td><td>Minimize \(\log\big(1 - D(G(\boldsymbol{z}))\big)\), which means maximizing the probability of \(D\) making a mistake.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="prose">
+            <p>\(G\) only appears in the second term, so the first term is entirely \(D\)'s business. And \(D\)'s whole objective is a familiar one: it's the log-likelihood for estimating the conditional probability \(P(Y = y \mid \boldsymbol{x})\), where \(Y\) says whether \(\boldsymbol{x}\) came from the data (\(y = 1\)) or from \(p_g\) (\(y = 0\)). In other words, \(D\) is an ordinary binary classifier. The game is in how \(G\) uses it.</p>
+          </div>
+        </section>
+
+        <section id="best-d">
+          <h2 class="h2">The best discriminator</h2>
+          <div class="prose"><p>Proposition 1 asks: for a fixed \(G\), which \(D\) maximizes \(V\)? Write the expectations as integrals:</p></div>
+          <div class="eq">\[\begin{aligned} V(G, D) &amp;= \int_{\boldsymbol{x}} p_{\text{data}}(\boldsymbol{x}) \log\big(D(\boldsymbol{x})\big)\, dx + \int_{\boldsymbol{z}} p_{\boldsymbol{z}}(\boldsymbol{z}) \log\big(1 - D(g(\boldsymbol{z}))\big)\, dz \\ &amp;= \int_{\boldsymbol{x}} p_{\text{data}}(\boldsymbol{x}) \log\big(D(\boldsymbol{x})\big) + p_g(\boldsymbol{x}) \log\big(1 - D(\boldsymbol{x})\big)\, dx \end{aligned}\]</div>
+          <div class="prose">
+            <p>The second line works because \(G(\boldsymbol{z})\) with \(\boldsymbol{z} \sim p_{\boldsymbol{z}}\) is, by definition, a sample from \(p_g\). So averaging over noise is the same as averaging over \(p_g\).</p>
+            <p>Now \(D\) can choose its value at every \(\boldsymbol{x}\) separately, so maximize the integrand pointwise. For any \((a, b) \in \mathbb{R}^2 \setminus \{0, 0\}\), the function</p>
+          </div>
+          <div class="eq">\[y \;\mapsto\; a \log(y) + b \log(1 - y)\]</div>
+          <div class="prose"><p>achieves its maximum in \([0, 1]\) at \(\frac{a}{a + b}\). (The step I added: its derivative \(\frac{a}{y} - \frac{b}{1 - y}\) is zero at \(y = \frac{a}{a+b}\), and the second derivative \(-\frac{a}{y^2} - \frac{b}{(1-y)^2}\) is negative, so that point is a maximum.) With \(a = p_{\text{data}}(\boldsymbol{x})\) and \(b = p_g(\boldsymbol{x})\):</p></div>
+          <div class="eq boxed">\[D^*_G(\boldsymbol{x}) = \frac{p_{\text{data}}(\boldsymbol{x})}{p_{\text{data}}(\boldsymbol{x}) + p_g(\boldsymbol{x})}\]</div>
+          <div class="prose"><p>The best discriminator is just the share of the density at \(\boldsymbol{x}\) that belongs to the data. Where only data lives it says 1, where only generated samples live it says 0, and where the two densities are equal it says \(\tfrac{1}{2}\). The second panel of the training figure below draws exactly this curve.</p></div>
+        </section>
+
+        <section id="optimum">
+          <h2 class="h2">The global optimum</h2>
+          <div class="prose"><p>Now let \(D\) always play its best answer and look at what's left for \(G\). Theorem 1 calls this the virtual training criterion \(C(G)\). Plug in \(D^*_G\):</p></div>
+          <div class="eq">\[\begin{aligned} C(G) &amp;= \max_D V(G, D) \\ &amp;= \mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}}\big[\log D^*_G(\boldsymbol{x})\big] + \mathbb{E}_{\boldsymbol{z} \sim p_{\boldsymbol{z}}}\big[\log\big(1 - D^*_G(G(\boldsymbol{z}))\big)\big] \\ &amp;= \mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}}\big[\log D^*_G(\boldsymbol{x})\big] + \mathbb{E}_{\boldsymbol{x} \sim p_g}\big[\log\big(1 - D^*_G(\boldsymbol{x})\big)\big] \\ &amp;= \mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}}\left[\log \frac{p_{\text{data}}(\boldsymbol{x})}{p_{\text{data}}(\boldsymbol{x}) + p_g(\boldsymbol{x})}\right] + \mathbb{E}_{\boldsymbol{x} \sim p_g}\left[\log \frac{p_g(\boldsymbol{x})}{p_{\text{data}}(\boldsymbol{x}) + p_g(\boldsymbol{x})}\right] \end{aligned}\]</div>
+          <div class="prose">
+            <p>First, a guess. If \(p_g = p_{\text{data}}\), then \(D^*_G = \tfrac{1}{2}\) everywhere and</p>
+          </div>
+          <div class="eq">\[C(G) = \log \tfrac{1}{2} + \log \tfrac{1}{2} = -\log 4.\]</div>
+          <div class="prose"><p>To show this is the best \(G\) can do, divide each denominator by 2 so it becomes the average of the two distributions. Each term then gains a \(-\log 2\), and together they give the \(-\log 4\) above, plus two Kullback–Leibler divergences:</p></div>
+          <div class="eq">\[C(G) = -\log(4) + KL\!\left(p_{\text{data}} \,\middle\|\, \frac{p_{\text{data}} + p_g}{2}\right) + KL\!\left(p_g \,\middle\|\, \frac{p_{\text{data}} + p_g}{2}\right)\]</div>
+          <div class="prose"><p>Those two terms together are twice the Jensen–Shannon divergence between the model's distribution and the data:</p></div>
+          <div class="eq">\[C(G) = -\log(4) + 2 \cdot JSD\big(p_{\text{data}} \,\|\, p_g\big)\]</div>
+          <p class="result">\(JSD \ge 0\), and it is \(0\) only when the two distributions are equal. <b>So the global minimum \(C^* = -\log(4)\) is reached only at \(p_g = p_{\text{data}}\), where \(D^*_G = \tfrac{1}{2}\).</b></p>
+          <div class="prose"><p>The only equilibrium is the data itself. The game was defined with nothing but a classifier and a sampler, yet with a perfect discriminator it becomes the minimization of a proper divergence between two distributions, without ever writing \(p_g\) down.</p></div>
+        </section>
+
+        <section id="pictured">
+          <h2 class="h2">Training, pictured</h2>
+          <div class="prose"><p>The paper's Figure 1 shows the whole story on a one-dimensional toy problem. The lower line is the domain \(\boldsymbol{z}\) is sampled from, uniformly here; the upper line is part of the domain of \(\boldsymbol{x}\). I redrew it with real Gaussians, so the dashed curve in the middle two panels is the exact \(D^*_G\) from the formula above.</p></div>
+
+          <figure class="fig">
+            <div class="fig-head">
+              <div class="eyebrow"><span>Figure · Training, pictured</span><span>Schematic</span></div>
+              <h3 class="h3">The generator slides onto the data, and the discriminator flattens to one half.</h3>
+            </div>
+            <div class="fig-body" role="img" aria-label="Four panels. First: the model distribution sits to the right of the data and the discriminator is a noisy, partly correct curve. Second: the discriminator has converged to the optimal curve, high over the data and low over the model. Third: the generator has moved its distribution toward the data. Fourth: the two distributions coincide and the discriminator is flat at one half.">
+              <div class="train">
+                <div><svg viewBox="0 0 200 176" aria-hidden="true"><g class="map"><line x1="47.9" y1="166" x2="96.1" y2="117.3"/><path d="M100.3,113.0 L97.7,118.8 L94.6,115.8 Z"/><line x1="61.7" y1="166" x2="106.6" y2="117.4"/><path d="M110.6,113.0 L108.2,118.9 L105.0,116.0 Z"/><line x1="75.6" y1="166" x2="113.1" y2="117.8"/><path d="M116.7,113.0 L114.9,119.1 L111.3,116.4 Z"/><line x1="89.5" y1="166" x2="118.6" y2="118.2"/><path d="M121.6,113.0 L120.4,119.3 L116.7,117.0 Z"/><line x1="103.4" y1="166" x2="123.7" y2="118.5"/><path d="M126.0,113.0 L125.7,119.4 L121.7,117.7 Z"/><line x1="117.3" y1="166" x2="128.9" y2="118.8"/><path d="M130.3,113.0 L131.0,119.3 L126.7,118.3 Z"/><line x1="131.2" y1="166" x2="134.3" y2="119.0"/><path d="M134.7,113.0 L136.5,119.1 L132.1,118.8 Z"/><line x1="145.0" y1="166" x2="140.2" y2="119.0"/><path d="M139.5,113.0 L142.3,118.7 L138.0,119.2 Z"/><line x1="158.9" y1="166" x2="147.1" y2="118.8"/><path d="M145.7,113.0 L149.2,118.3 L145.0,119.4 Z"/><line x1="172.8" y1="166" x2="157.7" y2="118.7"/><path d="M156.0,113.0 L159.8,118.1 L155.6,119.4 Z"/></g><line class="axis" x1="16" y1="112" x2="194" y2="112"/><line class="axis" x1="16" y1="166" x2="194" y2="166"/><text class="var" x="2" y="116">x</text><text class="var" x="2" y="170">z</text><path class="disc" d="M16.0,39.5 L17.5,33.7 L19.0,28.7 L20.4,25.4 L21.9,24.3 L23.4,25.4 L24.9,28.7 L26.4,33.7 L27.9,39.5 L29.4,45.3 L30.8,50.2 L32.3,53.5 L33.8,54.7 L35.3,53.5 L36.8,50.2 L38.2,45.3 L39.7,39.5 L41.2,33.7 L42.7,28.7 L44.2,25.4 L45.7,24.3 L47.1,25.4 L48.6,28.7 L50.1,33.7 L51.6,39.5 L53.1,45.3 L54.6,50.2 L56.1,53.5 L57.5,54.7 L59.0,53.5 L60.5,50.3 L62.0,45.3 L63.5,39.5 L65.0,33.7 L66.4,28.8 L67.9,25.5 L69.4,24.4 L70.9,25.6 L72.4,28.9 L73.8,33.9 L75.3,39.7 L76.8,45.6 L78.3,50.7 L79.8,54.1 L81.3,55.4 L82.8,54.4 L84.2,51.4 L85.7,46.8 L87.2,41.4 L88.7,36.2 L90.2,32.0 L91.6,29.6 L93.1,29.7 L94.6,32.4 L96.1,37.6 L97.6,44.8 L99.1,53.3 L100.5,62.2 L102.0,70.3 L103.5,77.0 L105.0,81.4 L106.5,83.2 L108.0,82.6 L109.5,79.9 L110.9,75.9 L112.4,71.5 L113.9,67.7 L115.4,65.2 L116.9,64.6 L118.3,66.2 L119.8,69.8 L121.3,75.0 L122.8,81.0 L124.3,86.9 L125.8,91.9 L127.2,95.2 L128.7,95.7 L130.2,95.3 L131.7,92.0 L133.2,87.1 L134.7,81.3 L136.2,75.5 L137.6,70.5 L139.1,67.2 L140.6,66.1 L142.1,67.2 L143.6,70.5 L145.0,75.5 L146.5,81.3 L148.0,87.1 L149.5,92.0 L151.0,95.3 L152.5,95.7 L154.0,95.3 L155.4,92.0 L156.9,87.1 L158.4,81.3 L159.9,75.5 L161.4,70.5 L162.8,67.2 L164.3,66.1 L165.8,67.2 L167.3,70.5 L168.8,75.5 L170.3,81.3 L171.8,87.1 L173.2,92.0 L174.7,95.3 L176.2,95.7 L177.7,95.3 L179.2,92.0 L180.7,87.1 L182.1,81.3 L183.6,75.5 L185.1,70.5 L186.6,67.2 L188.1,66.1 L189.5,67.2 L191.0,70.5 L192.5,75.5 L194.0,81.3"/><path class="pg" d="M16.0,98.0 L17.5,98.0 L19.0,98.0 L20.4,98.0 L21.9,98.0 L23.4,98.0 L24.9,98.0 L26.4,98.0 L27.9,98.0 L29.4,98.0 L30.8,98.0 L32.3,98.0 L33.8,98.0 L35.3,98.0 L36.8,98.0 L38.2,98.0 L39.7,98.0 L41.2,98.0 L42.7,98.0 L44.2,98.0 L45.7,98.0 L47.1,98.0 L48.6,98.0 L50.1,98.0 L51.6,98.0 L53.1,98.0 L54.6,98.0 L56.1,98.0 L57.5,98.0 L59.0,98.0 L60.5,98.0 L62.0,98.0 L63.5,98.0 L65.0,97.9 L66.4,97.9 L67.9,97.9 L69.4,97.8 L70.9,97.8 L72.4,97.7 L73.8,97.6 L75.3,97.5 L76.8,97.3 L78.3,97.1 L79.8,96.9 L81.3,96.6 L82.8,96.2 L84.2,95.7 L85.7,95.1 L87.2,94.5 L88.7,93.6 L90.2,92.7 L91.6,91.5 L93.1,90.2 L94.6,88.7 L96.1,87.0 L97.6,85.0 L99.1,82.9 L100.5,80.5 L102.0,77.9 L103.5,75.0 L105.0,72.0 L106.5,68.8 L108.0,65.4 L109.5,62.0 L110.9,58.5 L112.4,55.0 L113.9,51.5 L115.4,48.1 L116.9,44.9 L118.3,41.9 L119.8,39.2 L121.3,36.9 L122.8,34.9 L124.3,33.4 L125.8,32.3 L127.2,31.8 L128.7,31.7 L130.2,32.2 L131.7,33.1 L133.2,34.6 L134.7,36.4 L136.2,38.7 L137.6,41.4 L139.1,44.3 L140.6,47.5 L142.1,50.8 L143.6,54.3 L145.0,57.8 L146.5,61.3 L148.0,64.8 L149.5,68.1 L151.0,71.4 L152.5,74.4 L154.0,77.3 L155.4,80.0 L156.9,82.4 L158.4,84.6 L159.9,86.6 L161.4,88.4 L162.8,89.9 L164.3,91.3 L165.8,92.5 L167.3,93.5 L168.8,94.3 L170.3,95.0 L171.8,95.6 L173.2,96.1 L174.7,96.5 L176.2,96.8 L177.7,97.1 L179.2,97.3 L180.7,97.5 L182.1,97.6 L183.6,97.7 L185.1,97.8 L186.6,97.8 L188.1,97.9 L189.5,97.9 L191.0,97.9 L192.5,98.0 L194.0,98.0"/><g class="pdata"><circle cx="16.0" cy="98.0" r="1.6"/><circle cx="27.1" cy="98.0" r="1.6"/><circle cx="38.3" cy="97.4" r="1.6"/><circle cx="48.3" cy="93.0" r="1.6"/><circle cx="54.8" cy="84.0" r="1.6"/><circle cx="59.0" cy="73.7" r="1.6"/><circle cx="62.4" cy="63.1" r="1.6"/><circle cx="65.3" cy="52.3" r="1.6"/><circle cx="68.2" cy="41.5" r="1.6"/><circle cx="71.2" cy="30.8" r="1.6"/><circle cx="74.8" cy="20.3" r="1.6"/><circle cx="82.3" cy="15.3" r="1.6"/><circle cx="87.2" cy="25.2" r="1.6"/><circle cx="90.4" cy="35.9" r="1.6"/><circle cx="93.3" cy="46.6" r="1.6"/><circle cx="96.2" cy="57.4" r="1.6"/><circle cx="99.3" cy="68.1" r="1.6"/><circle cx="103.0" cy="78.6" r="1.6"/><circle cx="108.0" cy="88.5" r="1.6"/><circle cx="116.2" cy="95.8" r="1.6"/><circle cx="127.1" cy="97.8" r="1.6"/><circle cx="138.3" cy="98.0" r="1.6"/><circle cx="149.4" cy="98.0" r="1.6"/><circle cx="160.6" cy="98.0" r="1.6"/><circle cx="171.7" cy="98.0" r="1.6"/><circle cx="182.9" cy="98.0" r="1.6"/><circle cx="194.0" cy="98.0" r="1.6"/></g></svg><p class="cap"><b>Near convergence</b>An adversarial pair: \(p_g\) is close to \(p_{\text{data}}\), \(D\) is a partly accurate classifier.</p></div>
+                <div><svg viewBox="0 0 200 176" aria-hidden="true"><g class="map"><line x1="47.9" y1="166" x2="96.1" y2="117.3"/><path d="M100.3,113.0 L97.7,118.8 L94.6,115.8 Z"/><line x1="61.7" y1="166" x2="106.6" y2="117.4"/><path d="M110.6,113.0 L108.2,118.9 L105.0,116.0 Z"/><line x1="75.6" y1="166" x2="113.1" y2="117.8"/><path d="M116.7,113.0 L114.9,119.1 L111.3,116.4 Z"/><line x1="89.5" y1="166" x2="118.6" y2="118.2"/><path d="M121.6,113.0 L120.4,119.3 L116.7,117.0 Z"/><line x1="103.4" y1="166" x2="123.7" y2="118.5"/><path d="M126.0,113.0 L125.7,119.4 L121.7,117.7 Z"/><line x1="117.3" y1="166" x2="128.9" y2="118.8"/><path d="M130.3,113.0 L131.0,119.3 L126.7,118.3 Z"/><line x1="131.2" y1="166" x2="134.3" y2="119.0"/><path d="M134.7,113.0 L136.5,119.1 L132.1,118.8 Z"/><line x1="145.0" y1="166" x2="140.2" y2="119.0"/><path d="M139.5,113.0 L142.3,118.7 L138.0,119.2 Z"/><line x1="158.9" y1="166" x2="147.1" y2="118.8"/><path d="M145.7,113.0 L149.2,118.3 L145.0,119.4 Z"/><line x1="172.8" y1="166" x2="157.7" y2="118.7"/><path d="M156.0,113.0 L159.8,118.1 L155.6,119.4 Z"/></g><line class="axis" x1="16" y1="112" x2="194" y2="112"/><line class="axis" x1="16" y1="166" x2="194" y2="166"/><path class="disc" d="M16.0,22.0 L17.5,22.0 L19.0,22.0 L20.4,22.0 L21.9,22.0 L23.4,22.0 L24.9,22.0 L26.4,22.0 L27.9,22.0 L29.4,22.0 L30.8,22.0 L32.3,22.0 L33.8,22.0 L35.3,22.0 L36.8,22.0 L38.2,22.0 L39.7,22.0 L41.2,22.0 L42.7,22.0 L44.2,22.0 L45.7,22.0 L47.1,22.0 L48.6,22.0 L50.1,22.0 L51.6,22.0 L53.1,22.0 L54.6,22.0 L56.1,22.0 L57.5,22.0 L59.0,22.0 L60.5,22.1 L62.0,22.1 L63.5,22.1 L65.0,22.1 L66.4,22.1 L67.9,22.2 L69.4,22.2 L70.9,22.2 L72.4,22.3 L73.8,22.4 L75.3,22.5 L76.8,22.6 L78.3,22.8 L79.8,23.0 L81.3,23.3 L82.8,23.6 L84.2,24.1 L85.7,24.7 L87.2,25.5 L88.7,26.6 L90.2,27.9 L91.6,29.7 L93.1,31.9 L94.6,34.7 L96.1,38.1 L97.6,42.3 L99.1,47.2 L100.5,52.6 L102.0,58.6 L103.5,64.6 L105.0,70.5 L106.5,76.0 L108.0,80.9 L109.5,84.9 L110.9,88.3 L112.4,90.9 L113.9,92.8 L115.4,94.3 L116.9,95.4 L118.3,96.2 L119.8,96.7 L121.3,97.1 L122.8,97.4 L124.3,97.6 L125.8,97.7 L127.2,97.8 L128.7,97.9 L130.2,97.9 L131.7,97.9 L133.2,98.0 L134.7,98.0 L136.2,98.0 L137.6,98.0 L139.1,98.0 L140.6,98.0 L142.1,98.0 L143.6,98.0 L145.0,98.0 L146.5,98.0 L148.0,98.0 L149.5,98.0 L151.0,98.0 L152.5,98.0 L154.0,98.0 L155.4,98.0 L156.9,98.0 L158.4,98.0 L159.9,98.0 L161.4,98.0 L162.8,98.0 L164.3,98.0 L165.8,98.0 L167.3,98.0 L168.8,98.0 L170.3,98.0 L171.8,98.0 L173.2,98.0 L174.7,98.0 L176.2,98.0 L177.7,98.0 L179.2,98.0 L180.7,98.0 L182.1,98.0 L183.6,98.0 L185.1,98.0 L186.6,98.0 L188.1,98.0 L189.5,98.0 L191.0,98.0 L192.5,98.0 L194.0,98.0"/><path class="pg" d="M16.0,98.0 L17.5,98.0 L19.0,98.0 L20.4,98.0 L21.9,98.0 L23.4,98.0 L24.9,98.0 L26.4,98.0 L27.9,98.0 L29.4,98.0 L30.8,98.0 L32.3,98.0 L33.8,98.0 L35.3,98.0 L36.8,98.0 L38.2,98.0 L39.7,98.0 L41.2,98.0 L42.7,98.0 L44.2,98.0 L45.7,98.0 L47.1,98.0 L48.6,98.0 L50.1,98.0 L51.6,98.0 L53.1,98.0 L54.6,98.0 L56.1,98.0 L57.5,98.0 L59.0,98.0 L60.5,98.0 L62.0,98.0 L63.5,98.0 L65.0,97.9 L66.4,97.9 L67.9,97.9 L69.4,97.8 L70.9,97.8 L72.4,97.7 L73.8,97.6 L75.3,97.5 L76.8,97.3 L78.3,97.1 L79.8,96.9 L81.3,96.6 L82.8,96.2 L84.2,95.7 L85.7,95.1 L87.2,94.5 L88.7,93.6 L90.2,92.7 L91.6,91.5 L93.1,90.2 L94.6,88.7 L96.1,87.0 L97.6,85.0 L99.1,82.9 L100.5,80.5 L102.0,77.9 L103.5,75.0 L105.0,72.0 L106.5,68.8 L108.0,65.4 L109.5,62.0 L110.9,58.5 L112.4,55.0 L113.9,51.5 L115.4,48.1 L116.9,44.9 L118.3,41.9 L119.8,39.2 L121.3,36.9 L122.8,34.9 L124.3,33.4 L125.8,32.3 L127.2,31.8 L128.7,31.7 L130.2,32.2 L131.7,33.1 L133.2,34.6 L134.7,36.4 L136.2,38.7 L137.6,41.4 L139.1,44.3 L140.6,47.5 L142.1,50.8 L143.6,54.3 L145.0,57.8 L146.5,61.3 L148.0,64.8 L149.5,68.1 L151.0,71.4 L152.5,74.4 L154.0,77.3 L155.4,80.0 L156.9,82.4 L158.4,84.6 L159.9,86.6 L161.4,88.4 L162.8,89.9 L164.3,91.3 L165.8,92.5 L167.3,93.5 L168.8,94.3 L170.3,95.0 L171.8,95.6 L173.2,96.1 L174.7,96.5 L176.2,96.8 L177.7,97.1 L179.2,97.3 L180.7,97.5 L182.1,97.6 L183.6,97.7 L185.1,97.8 L186.6,97.8 L188.1,97.9 L189.5,97.9 L191.0,97.9 L192.5,98.0 L194.0,98.0"/><g class="pdata"><circle cx="16.0" cy="98.0" r="1.6"/><circle cx="27.1" cy="98.0" r="1.6"/><circle cx="38.3" cy="97.4" r="1.6"/><circle cx="48.3" cy="93.0" r="1.6"/><circle cx="54.8" cy="84.0" r="1.6"/><circle cx="59.0" cy="73.7" r="1.6"/><circle cx="62.4" cy="63.1" r="1.6"/><circle cx="65.3" cy="52.3" r="1.6"/><circle cx="68.2" cy="41.5" r="1.6"/><circle cx="71.2" cy="30.8" r="1.6"/><circle cx="74.8" cy="20.3" r="1.6"/><circle cx="82.3" cy="15.3" r="1.6"/><circle cx="87.2" cy="25.2" r="1.6"/><circle cx="90.4" cy="35.9" r="1.6"/><circle cx="93.3" cy="46.6" r="1.6"/><circle cx="96.2" cy="57.4" r="1.6"/><circle cx="99.3" cy="68.1" r="1.6"/><circle cx="103.0" cy="78.6" r="1.6"/><circle cx="108.0" cy="88.5" r="1.6"/><circle cx="116.2" cy="95.8" r="1.6"/><circle cx="127.1" cy="97.8" r="1.6"/><circle cx="138.3" cy="98.0" r="1.6"/><circle cx="149.4" cy="98.0" r="1.6"/><circle cx="160.6" cy="98.0" r="1.6"/><circle cx="171.7" cy="98.0" r="1.6"/><circle cx="182.9" cy="98.0" r="1.6"/><circle cx="194.0" cy="98.0" r="1.6"/></g></svg><p class="cap"><b>\(D\) trained</b>The inner loop trains \(D\) until \(D \to D^*\).</p></div>
+                <div><svg viewBox="0 0 200 176" aria-hidden="true"><g class="map"><line x1="47.9" y1="166" x2="68.8" y2="118.5"/><path d="M71.2,113.0 L70.9,119.4 L66.8,117.6 Z"/><line x1="61.7" y1="166" x2="78.5" y2="118.7"/><path d="M80.4,113.0 L80.5,119.4 L76.4,118.0 Z"/><line x1="75.6" y1="166" x2="84.8" y2="118.9"/><path d="M85.9,113.0 L86.9,119.3 L82.6,118.5 Z"/><line x1="89.5" y1="166" x2="90.2" y2="119.0"/><path d="M90.3,113.0 L92.4,119.0 L88.0,119.0 Z"/><line x1="103.4" y1="166" x2="95.2" y2="118.9"/><path d="M94.2,113.0 L97.4,118.5 L93.0,119.3 Z"/><line x1="117.3" y1="166" x2="100.0" y2="118.7"/><path d="M98.0,113.0 L102.1,117.9 L97.9,119.4 Z"/><line x1="131.2" y1="166" x2="104.8" y2="118.3"/><path d="M101.9,113.0 L106.7,117.2 L102.9,119.3 Z"/><line x1="145.0" y1="166" x2="109.8" y2="117.9"/><path d="M106.3,113.0 L111.6,116.6 L108.0,119.2 Z"/><line x1="158.9" y1="166" x2="115.7" y2="117.5"/><path d="M111.8,113.0 L117.4,116.1 L114.1,119.0 Z"/><line x1="172.8" y1="166" x2="125.1" y2="117.3"/><path d="M121.0,113.0 L126.7,115.8 L123.6,118.9 Z"/></g><line class="axis" x1="16" y1="112" x2="194" y2="112"/><line class="axis" x1="16" y1="166" x2="194" y2="166"/><path class="disc" d="M16.0,27.2 L17.5,27.1 L19.0,27.1 L20.4,27.0 L21.9,27.0 L23.4,27.0 L24.9,27.0 L26.4,27.0 L27.9,27.0 L29.4,27.1 L30.8,27.1 L32.3,27.2 L33.8,27.3 L35.3,27.4 L36.8,27.5 L38.2,27.6 L39.7,27.8 L41.2,27.9 L42.7,28.1 L44.2,28.3 L45.7,28.6 L47.1,28.8 L48.6,29.1 L50.1,29.4 L51.6,29.8 L53.1,30.1 L54.6,30.5 L56.1,31.0 L57.5,31.5 L59.0,32.0 L60.5,32.6 L62.0,33.3 L63.5,34.0 L65.0,34.7 L66.4,35.6 L67.9,36.5 L69.4,37.5 L70.9,38.6 L72.4,39.7 L73.8,41.0 L75.3,42.4 L76.8,43.9 L78.3,45.4 L79.8,47.1 L81.3,48.9 L82.8,50.8 L84.2,52.8 L85.7,54.9 L87.2,57.0 L88.7,59.3 L90.2,61.6 L91.6,63.9 L93.1,66.3 L94.6,68.6 L96.1,71.0 L97.6,73.3 L99.1,75.5 L100.5,77.7 L102.0,79.7 L103.5,81.7 L105.0,83.5 L106.5,85.2 L108.0,86.7 L109.5,88.2 L110.9,89.4 L112.4,90.6 L113.9,91.6 L115.4,92.5 L116.9,93.3 L118.3,94.0 L119.8,94.7 L121.3,95.2 L122.8,95.6 L124.3,96.0 L125.8,96.4 L127.2,96.6 L128.7,96.9 L130.2,97.1 L131.7,97.2 L133.2,97.4 L134.7,97.5 L136.2,97.6 L137.6,97.7 L139.1,97.7 L140.6,97.8 L142.1,97.8 L143.6,97.9 L145.0,97.9 L146.5,97.9 L148.0,97.9 L149.5,97.9 L151.0,98.0 L152.5,98.0 L154.0,98.0 L155.4,98.0 L156.9,98.0 L158.4,98.0 L159.9,98.0 L161.4,98.0 L162.8,98.0 L164.3,98.0 L165.8,98.0 L167.3,98.0 L168.8,98.0 L170.3,98.0 L171.8,98.0 L173.2,98.0 L174.7,98.0 L176.2,98.0 L177.7,98.0 L179.2,98.0 L180.7,98.0 L182.1,98.0 L183.6,98.0 L185.1,98.0 L186.6,98.0 L188.1,98.0 L189.5,98.0 L191.0,98.0 L192.5,98.0 L194.0,98.0"/><path class="pg" d="M16.0,98.0 L17.5,98.0 L19.0,98.0 L20.4,98.0 L21.9,98.0 L23.4,98.0 L24.9,98.0 L26.4,98.0 L27.9,98.0 L29.4,98.0 L30.8,98.0 L32.3,98.0 L33.8,98.0 L35.3,98.0 L36.8,98.0 L38.2,98.0 L39.7,97.9 L41.2,97.9 L42.7,97.9 L44.2,97.8 L45.7,97.7 L47.1,97.6 L48.6,97.5 L50.1,97.3 L51.6,97.0 L53.1,96.7 L54.6,96.3 L56.1,95.8 L57.5,95.1 L59.0,94.3 L60.5,93.3 L62.0,92.2 L63.5,90.8 L65.0,89.1 L66.4,87.2 L67.9,84.9 L69.4,82.4 L70.9,79.5 L72.4,76.3 L73.8,72.9 L75.3,69.1 L76.8,65.1 L78.3,60.9 L79.8,56.6 L81.3,52.2 L82.8,47.8 L84.2,43.5 L85.7,39.4 L87.2,35.7 L88.7,32.3 L90.2,29.4 L91.6,27.0 L93.1,25.3 L94.6,24.2 L96.1,23.9 L97.6,24.2 L99.1,25.3 L100.5,27.0 L102.0,29.4 L103.5,32.3 L105.0,35.7 L106.5,39.4 L108.0,43.5 L109.5,47.8 L110.9,52.2 L112.4,56.6 L113.9,60.9 L115.4,65.1 L116.9,69.1 L118.3,72.9 L119.8,76.3 L121.3,79.5 L122.8,82.4 L124.3,84.9 L125.8,87.2 L127.2,89.1 L128.7,90.8 L130.2,92.2 L131.7,93.3 L133.2,94.3 L134.7,95.1 L136.2,95.8 L137.6,96.3 L139.1,96.7 L140.6,97.0 L142.1,97.3 L143.6,97.5 L145.0,97.6 L146.5,97.7 L148.0,97.8 L149.5,97.9 L151.0,97.9 L152.5,97.9 L154.0,98.0 L155.4,98.0 L156.9,98.0 L158.4,98.0 L159.9,98.0 L161.4,98.0 L162.8,98.0 L164.3,98.0 L165.8,98.0 L167.3,98.0 L168.8,98.0 L170.3,98.0 L171.8,98.0 L173.2,98.0 L174.7,98.0 L176.2,98.0 L177.7,98.0 L179.2,98.0 L180.7,98.0 L182.1,98.0 L183.6,98.0 L185.1,98.0 L186.6,98.0 L188.1,98.0 L189.5,98.0 L191.0,98.0 L192.5,98.0 L194.0,98.0"/><g class="pdata"><circle cx="16.0" cy="98.0" r="1.6"/><circle cx="27.1" cy="98.0" r="1.6"/><circle cx="38.3" cy="97.4" r="1.6"/><circle cx="48.3" cy="93.0" r="1.6"/><circle cx="54.8" cy="84.0" r="1.6"/><circle cx="59.0" cy="73.7" r="1.6"/><circle cx="62.4" cy="63.1" r="1.6"/><circle cx="65.3" cy="52.3" r="1.6"/><circle cx="68.2" cy="41.5" r="1.6"/><circle cx="71.2" cy="30.8" r="1.6"/><circle cx="74.8" cy="20.3" r="1.6"/><circle cx="82.3" cy="15.3" r="1.6"/><circle cx="87.2" cy="25.2" r="1.6"/><circle cx="90.4" cy="35.9" r="1.6"/><circle cx="93.3" cy="46.6" r="1.6"/><circle cx="96.2" cy="57.4" r="1.6"/><circle cx="99.3" cy="68.1" r="1.6"/><circle cx="103.0" cy="78.6" r="1.6"/><circle cx="108.0" cy="88.5" r="1.6"/><circle cx="116.2" cy="95.8" r="1.6"/><circle cx="127.1" cy="97.8" r="1.6"/><circle cx="138.3" cy="98.0" r="1.6"/><circle cx="149.4" cy="98.0" r="1.6"/><circle cx="160.6" cy="98.0" r="1.6"/><circle cx="171.7" cy="98.0" r="1.6"/><circle cx="182.9" cy="98.0" r="1.6"/><circle cx="194.0" cy="98.0" r="1.6"/></g></svg><p class="cap"><b>\(G\) updated</b>The gradient of \(D\) moves \(G(\boldsymbol{z})\) toward regions \(D\) calls data.</p></div>
+                <div><svg viewBox="0 0 200 176" aria-hidden="true"><g class="map"><line x1="47.9" y1="166" x2="57.0" y2="118.9"/><path d="M58.1,113.0 L59.2,119.3 L54.8,118.5 Z"/><line x1="61.7" y1="166" x2="65.7" y2="119.0"/><path d="M66.2,113.0 L67.9,119.2 L63.6,118.8 Z"/><line x1="75.6" y1="166" x2="71.6" y2="119.0"/><path d="M71.1,113.0 L73.8,118.8 L69.4,119.2 Z"/><line x1="89.5" y1="166" x2="76.5" y2="118.8"/><path d="M74.9,113.0 L78.6,118.2 L74.4,119.4 Z"/><line x1="103.4" y1="166" x2="80.9" y2="118.4"/><path d="M78.4,113.0 L82.9,117.5 L78.9,119.4 Z"/><line x1="117.3" y1="166" x2="85.1" y2="118.0"/><path d="M81.8,113.0 L86.9,116.8 L83.2,119.2 Z"/><line x1="131.2" y1="166" x2="89.1" y2="117.6"/><path d="M85.2,113.0 L90.8,116.1 L87.4,119.0 Z"/><line x1="145.0" y1="166" x2="93.4" y2="117.2"/><path d="M89.1,113.0 L94.9,115.6 L91.9,118.7 Z"/><line x1="158.9" y1="166" x2="98.5" y2="116.8"/><path d="M93.9,113.0 L99.9,115.1 L97.1,118.5 Z"/><line x1="172.8" y1="166" x2="106.8" y2="116.6"/><path d="M102.0,113.0 L108.1,114.9 L105.5,118.4 Z"/></g><line class="axis" x1="16" y1="112" x2="194" y2="112"/><line class="axis" x1="16" y1="166" x2="194" y2="166"/><path class="disc" d="M16.0,60.0 L194.0,60.0"/><path class="pg" d="M16.0,98.0 L17.5,98.0 L19.0,98.0 L20.4,98.0 L21.9,98.0 L23.4,98.0 L24.9,98.0 L26.4,98.0 L27.9,98.0 L29.4,97.9 L30.8,97.9 L32.3,97.9 L33.8,97.8 L35.3,97.7 L36.8,97.6 L38.2,97.4 L39.7,97.1 L41.2,96.8 L42.7,96.3 L44.2,95.7 L45.7,95.0 L47.1,94.0 L48.6,92.8 L50.1,91.2 L51.6,89.4 L53.1,87.1 L54.6,84.5 L56.1,81.4 L57.5,77.8 L59.0,73.8 L60.5,69.3 L62.0,64.5 L63.5,59.3 L65.0,53.8 L66.4,48.2 L67.9,42.5 L69.4,37.0 L70.9,31.7 L72.4,26.9 L73.8,22.7 L75.3,19.1 L76.8,16.5 L78.3,14.7 L79.8,14.0 L81.3,14.3 L82.8,15.7 L84.2,18.0 L85.7,21.2 L87.2,25.1 L88.7,29.8 L90.2,34.9 L91.6,40.3 L93.1,45.9 L94.6,51.6 L96.1,57.1 L97.6,62.4 L99.1,67.4 L100.5,72.1 L102.0,76.3 L103.5,80.0 L105.0,83.3 L106.5,86.1 L108.0,88.5 L109.5,90.5 L110.9,92.2 L112.4,93.5 L113.9,94.6 L115.4,95.5 L116.9,96.1 L118.3,96.6 L119.8,97.0 L121.3,97.3 L122.8,97.5 L124.3,97.7 L125.8,97.8 L127.2,97.8 L128.7,97.9 L130.2,97.9 L131.7,98.0 L133.2,98.0 L134.7,98.0 L136.2,98.0 L137.6,98.0 L139.1,98.0 L140.6,98.0 L142.1,98.0 L143.6,98.0 L145.0,98.0 L146.5,98.0 L148.0,98.0 L149.5,98.0 L151.0,98.0 L152.5,98.0 L154.0,98.0 L155.4,98.0 L156.9,98.0 L158.4,98.0 L159.9,98.0 L161.4,98.0 L162.8,98.0 L164.3,98.0 L165.8,98.0 L167.3,98.0 L168.8,98.0 L170.3,98.0 L171.8,98.0 L173.2,98.0 L174.7,98.0 L176.2,98.0 L177.7,98.0 L179.2,98.0 L180.7,98.0 L182.1,98.0 L183.6,98.0 L185.1,98.0 L186.6,98.0 L188.1,98.0 L189.5,98.0 L191.0,98.0 L192.5,98.0 L194.0,98.0"/><g class="pdata"><circle cx="16.0" cy="98.0" r="1.6"/><circle cx="27.1" cy="98.0" r="1.6"/><circle cx="38.3" cy="97.4" r="1.6"/><circle cx="48.3" cy="93.0" r="1.6"/><circle cx="54.8" cy="84.0" r="1.6"/><circle cx="59.0" cy="73.7" r="1.6"/><circle cx="62.4" cy="63.1" r="1.6"/><circle cx="65.3" cy="52.3" r="1.6"/><circle cx="68.2" cy="41.5" r="1.6"/><circle cx="71.2" cy="30.8" r="1.6"/><circle cx="74.8" cy="20.3" r="1.6"/><circle cx="82.3" cy="15.3" r="1.6"/><circle cx="87.2" cy="25.2" r="1.6"/><circle cx="90.4" cy="35.9" r="1.6"/><circle cx="93.3" cy="46.6" r="1.6"/><circle cx="96.2" cy="57.4" r="1.6"/><circle cx="99.3" cy="68.1" r="1.6"/><circle cx="103.0" cy="78.6" r="1.6"/><circle cx="108.0" cy="88.5" r="1.6"/><circle cx="116.2" cy="95.8" r="1.6"/><circle cx="127.1" cy="97.8" r="1.6"/><circle cx="138.3" cy="98.0" r="1.6"/><circle cx="149.4" cy="98.0" r="1.6"/><circle cx="160.6" cy="98.0" r="1.6"/><circle cx="171.7" cy="98.0" r="1.6"/><circle cx="182.9" cy="98.0" r="1.6"/><circle cx="194.0" cy="98.0" r="1.6"/></g></svg><p class="cap"><b>Equilibrium</b>\(p_g = p_{\text{data}}\), and \(D(\boldsymbol{x}) = \tfrac{1}{2}\) everywhere.</p></div>
+              </div>
+              <div class="legend" aria-hidden="true">
+                <span><svg width="22" height="8"><circle cx="5" cy="4" r="1.6" style="fill:var(--ink)"/><circle cx="11" cy="4" r="1.6" style="fill:var(--ink)"/><circle cx="17" cy="4" r="1.6" style="fill:var(--ink)"/></svg><span>\(p_{\text{data}}\), the data</span></span>
+                <span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" style="stroke:var(--ink); stroke-width:1.8"/></svg><span>\(p_g\), the generator</span></span>
+                <span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" style="stroke:var(--muted); stroke-width:1.4; stroke-dasharray:3.5 2.5"/></svg><span>\(D\), the discriminator</span></span>
+                <span><svg width="22" height="8"><line x1="1" y1="7" x2="18" y2="2" style="stroke:var(--g4)"/><path d="M21,1 L16,0.5 L17.5,4.5 Z" style="fill:var(--g4)"/></svg><span>\(\boldsymbol{x} = G(\boldsymbol{z})\)</span></span>
+              </div>
+            </div>
+            <figcaption><span>Redrawn from Goodfellow et al. (2014), Figure 1: \(p_{\text{data}}\) and \(p_g\) are Gaussians, \(D\) in the middle panels is computed from them.</span></figcaption>
+          </figure>
+
+          <div class="prose"><p>The arrows are worth watching. In the first two panels they gather the evenly spread noise into the bump on the right, where \(p_g\) is. After the update to \(G\) they gather further left, toward the data, and at the end they bunch up under the data's peak. Neither player can improve, so \(D\) says \(\tfrac{1}{2}\) everywhere.</p></div>
+        </section>
+
+        <section id="converge">
+          <h2 class="h2">Does it converge?</h2>
+          <div class="prose">
+            <p>Proposition 2 is the paper's convergence result, and it's stated in the non-parametric setting: we pretend we can move \(p_g\) itself, as if \(G\) had unlimited capacity. If \(G\) and \(D\) have enough capacity, \(D\) reaches its optimum given \(G\) at every step, and \(p_g\) is updated to improve the criterion</p>
+          </div>
+          <div class="eq">\[\mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}}\big[\log D^*_G(\boldsymbol{x})\big] + \mathbb{E}_{\boldsymbol{x} \sim p_g}\big[\log\big(1 - D^*_G(\boldsymbol{x})\big)\big],\]</div>
+          <div class="prose">
+            <p>then \(p_g\) converges to \(p_{\text{data}}\). The reason is convexity: \(V\) is convex in \(p_g\), and the subderivatives of a supremum of convex functions include the derivative of the function at the point where the maximum is attained. So gradient descent on \(p_g\), with the best \(D\) plugged in, is descent on a convex function whose only optimum is \(p_{\text{data}}\) (Theorem 1), and with small enough updates it gets there.</p>
+            <p>In practice none of this holds exactly. We optimize the parameters \(\theta_g\), not \(p_g\) itself, and a multilayer perceptron introduces multiple critical points in parameter space. The authors are plain about it: there's no theoretical guarantee here, but the excellent performance of multilayer perceptrons in practice suggests they are a reasonable model to use.</p>
+          </div>
+        </section>
+
+        <section id="algorithm">
+          <h2 class="h2">The algorithm</h2>
+          <div class="prose"><p>Training alternates between the two players:</p></div>
+
+          <div class="algo" role="group" aria-label="Algorithm 1">
+            <div class="head"><b>Algorithm 1</b> Minibatch stochastic gradient descent training of generative adversarial nets. The paper used \(k = 1\), the least expensive option.</div>
+            <p><b>for</b> number of training iterations <b>do</b></p>
+            <div class="in">
+              <p><b>for</b> \(k\) steps <b>do</b></p>
+              <div class="in">
+                <p>Sample a minibatch of \(m\) noise samples \(\{\boldsymbol{z}^{(1)}, \dots, \boldsymbol{z}^{(m)}\}\).</p>
+                <p>Sample a minibatch of \(m\) examples \(\{\boldsymbol{x}^{(1)}, \dots, \boldsymbol{x}^{(m)}\}\) from the data generating distribution \(p_{\text{data}}(\boldsymbol{x})\).</p>
+                <p>Update the discriminator by <b>ascending</b> its stochastic gradient:</p>
+                \[\nabla_{\theta_d} \frac{1}{m} \sum_{i=1}^{m} \Big[\log D\big(\boldsymbol{x}^{(i)}\big) + \log\Big(1 - D\big(G\big(\boldsymbol{z}^{(i)}\big)\big)\Big)\Big]\]
+              </div>
+              <p><b>end for</b></p>
+              <p>Sample a minibatch of \(m\) noise samples \(\{\boldsymbol{z}^{(1)}, \dots, \boldsymbol{z}^{(m)}\}\).</p>
+              <p>Update the generator by <b>descending</b> its stochastic gradient:</p>
+              \[\nabla_{\theta_g} \frac{1}{m} \sum_{i=1}^{m} \log\Big(1 - D\big(G\big(\boldsymbol{z}^{(i)}\big)\big)\Big)\]
+            </div>
+            <p><b>end for</b></p>
+          </div>
+
+          <div class="prose">
+            <p><b>Why alternate?</b> The theory above assumes \(D\) is optimal at every step, but optimizing \(D\) to completion inside the loop is far too expensive, and on a finite dataset it would overfit. Taking \(k\) steps on \(D\) for every step on \(G\) keeps \(D\) near its optimum, as long as \(G\) changes slowly enough.</p>
+            <p><b>The practical fix.</b> Early in learning, \(G\) is poor and \(D\) can reject its samples with high confidence. Then \(\log\big(1 - D(G(\boldsymbol{z}))\big)\) saturates: it's almost flat, and \(G\) gets almost no gradient. So instead of minimizing that, the paper trains \(G\) to maximize \(\log D(G(\boldsymbol{z}))\). It has the same fixed point, but much stronger gradients early on.</p>
+            <p>Here is why, in a step of my own. Say \(D\) ends in a sigmoid, \(D = \sigma(a)\) for a logit \(a\). The two objectives have gradients</p>
+          </div>
+          <div class="eq">\[\frac{\partial}{\partial a} \log\big(1 - \sigma(a)\big) = -\sigma(a), \qquad \frac{\partial}{\partial a} \log \sigma(a) = 1 - \sigma(a).\]</div>
+          <div class="prose"><p>When \(D\) confidently rejects a sample, \(\sigma(a) \to 0\). The first gradient vanishes with it, while the second tends to 1. The fix gives \(G\) its strongest signal exactly when it needs one.</p></div>
+        </section>
+
+        <section id="experiments">
+          <h2 class="h2">Experiments</h2>
+          <div class="prose"><p>The paper trained adversarial nets on MNIST, the Toronto Face Database (TFD) and CIFAR-10. The generator used a mixture of rectifier and sigmoid units, with noise fed only into its bottom layer. The discriminator used maxout units and was trained with dropout.</p></div>
+
+          <figure class="fig tbl-fig">
+            <div class="fig-head">
+              <div class="eyebrow"><span>Table · Log-likelihood estimates</span></div>
+              <h3 class="h3">Best on MNIST, second on TFD.</h3>
+              <p>Parzen window-based log-likelihood estimates, higher is better.</p>
+            </div>
+            <div class="fig-body">
+              <table class="tbl">
+                <thead><tr><th>Model</th><th class="n">MNIST</th><th class="n">TFD</th></tr></thead>
+                <tbody>
+                <tr><td>DBN</td><td class="n">138 ± 2</td><td class="n">1909 ± 66</td></tr>
+                <tr><td>Stacked CAE</td><td class="n">121 ± 1.6</td><td class="n best">2110 ± 50</td></tr>
+                <tr><td>Deep GSN</td><td class="n">214 ± 1.1</td><td class="n">1890 ± 29</td></tr>
+                <tr class="focus"><td>Adversarial nets</td><td class="n best">225 ± 2</td><td class="n">2057 ± 26</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figcaption><span>Goodfellow et al. (2014), Table 1. Bold = adversarial nets; underlined = best per dataset.</span></figcaption>
+          </figure>
+
+          <div class="prose"><p>Since a GAN has no explicit \(p_g(\boldsymbol{x})\), the log-likelihood can't be computed directly. The authors fit a Gaussian Parzen window to samples from \(G\) and report the log-likelihood of test data under it. They're upfront about the caveat: the Parzen estimate has fairly high variance and doesn't work well in high-dimensional spaces, but it was the best method available to them.</p></div>
+
+          <figure class="fig">
+            <div class="fig-head">
+              <div class="eyebrow"><span>Figure · Interpolation</span><span>From the paper</span></div>
+              <h3 class="h3">Moving in a straight line through \(\boldsymbol{z}\) changes the digit smoothly.</h3>
+            </div>
+            <div class="fig-body strip">
+              <img src="/img/gan/interpolation.jpg" alt="Two rows of ten generated digits each. The first morphs from 1 to 5, the second from 7 through 9 to 1, one small step at a time." width="2047" height="127" loading="lazy" />
+            </div>
+            <figcaption><span>Goodfellow et al. (2014), Figure 3: digits obtained by linearly interpolating between coordinates in \(\boldsymbol{z}\) space of the full model.</span></figcaption>
+          </figure>
+        </section>
+
+        <section id="tradeoffs">
+          <h2 class="h2">Trade-offs</h2>
+          <div class="prose"><p>The paper weighs what the framework costs against what it buys.</p></div>
+
+          <div class="vs">
+            <div>
+              <h3>Disadvantages</h3>
+              <ul>
+                <li>No explicit representation of \(p_g(\boldsymbol{x})\).</li>
+                <li>\(D\) must be well synchronized with \(G\). Train \(G\) too much without updating \(D\) and you get what the authors call the “Helvetica scenario”: \(G\) collapses many values of \(\boldsymbol{z}\) to the same \(\boldsymbol{x}\), losing diversity.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Advantages</h3>
+              <ul>
+                <li>No Markov chains: only backprop for gradients, and no inference during learning.</li>
+                <li>Any differentiable function can be used in the model.</li>
+                <li>\(G\) is never updated directly with data, only with gradients through \(D\).</li>
+                <li>It can represent very sharp, even degenerate distributions.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="prose"><p>The paper's Table 2 sets adversarial models next to the other families of deep generative models, challenge by challenge:</p></div>
+
+          <figure class="fig tbl-fig" style="max-width:none">
+            <div class="fig-head">
+              <div class="eyebrow"><span>Table · Comparing approaches</span></div>
+              <h3 class="h3">Sampling is easy; the hard part moves into training.</h3>
+            </div>
+            <div class="fig-body tbl-scroll">
+              <table class="tbl cmp">
+                <thead><tr><th></th><th>Deep directed graphical models</th><th>Deep undirected graphical models</th><th>Generative autoencoders</th><th>Adversarial models</th></tr></thead>
+                <tbody>
+                <tr><td>Training</td><td>Inference needed during training.</td><td>Inference needed during training. MCMC needed to approximate partition function gradient.</td><td>Enforced tradeoff between mixing and power of reconstruction generation</td><td>Synchronizing the discriminator with the generator. Helvetica.</td></tr>
+                <tr><td>Inference</td><td>Learned approximate inference</td><td>Variational inference</td><td>MCMC-based inference</td><td>Learned approximate inference</td></tr>
+                <tr><td>Sampling</td><td>No difficulties</td><td>Requires Markov chain</td><td>Requires Markov chain</td><td>No difficulties</td></tr>
+                <tr><td>Evaluating \(p(x)\)</td><td>Intractable, may be approximated with AIS</td><td>Intractable, may be approximated with AIS</td><td>Not explicitly represented, may be approximated with Parzen density estimation</td><td>Not explicitly represented, may be approximated with Parzen density estimation</td></tr>
+                <tr><td>Model design</td><td>Nearly all models incur extreme difficulty</td><td>Careful design needed to ensure multiple properties</td><td>Any differentiable function is theoretically permitted</td><td>Any differentiable function is theoretically permitted</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figcaption><span>Goodfellow et al. (2014), Table 2. Ink = adversarial models.</span></figcaption>
+          </figure>
+        </section>
+
+        <section id="next">
+          <h2 class="h2">What comes next</h2>
+          <div class="prose"><p>The paper closes with the extensions the authors proposed:</p></div>
+          <ul class="ledger">
+            <li><span><b>A conditional model</b> \(p(\boldsymbol{x} \mid \boldsymbol{c})\), by adding \(\boldsymbol{c}\) as an input to both \(G\) and \(D\).</span></li>
+            <li><span><b>Learned approximate inference</b>: a network that predicts \(\boldsymbol{z}\) from \(\boldsymbol{x}\).</span></li>
+            <li><span><b>Modelling all conditionals</b> \(p(\boldsymbol{x}_S \mid \boldsymbol{x}_{\not S})\), where \(S\) is a subset of the indices of \(\boldsymbol{x}\), with a family of conditional models that share parameters.</span></li>
+            <li><span><b>Semi-supervised learning</b> with features from \(D\), when labelled data is limited.</span></li>
+            <li><span><b>Efficiency</b>: better ways to coordinate \(G\) and \(D\), and better distributions to sample \(\boldsymbol{z}\) from.</span></li>
+          </ul>
+          <p class="closing">Train a generator by playing a game against a discriminator. With enough capacity, the only equilibrium is \(p_g = p_{\text{data}}\) with \(D = \tfrac{1}{2}\), where \(G\) minimizes the Jensen–Shannon divergence. It needs only backprop and no Markov chains; the price is keeping \(G\) and \(D\) in sync.</p>
+        </section>
+
+        <div class="post-foot">
+          <a href="/blog.html">← All writing</a>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<section id="contact" class="contact compact">
+  <div class="inner">
+    <div><div class="eyebrow">Contact</div><h2 class="h2">Let's talk<span class="signal">.</span></h2></div>
+    <div class="reach">
+      <span class="profiles">
+        <a data-umami-event="contact-email" href="mailto:n9e6y@outlook.com" aria-label="Email" data-tip="n9e6y@outlook.com"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.simpleicons.org/gmail) center/contain no-repeat;mask:url(https://cdn.simpleicons.org/gmail) center/contain no-repeat"></span></a>
+        <!-- <a data-umami-event="contact-linkedin" href="https://www.linkedin.com/in/nimayavari" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-plain.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-plain.svg) center/contain no-repeat"></span></a> -->
+        <a data-umami-event="contact-github" href="https://github.com/n9e6y" target="_blank" rel="noopener" aria-label="GitHub"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.simpleicons.org/github) center/contain no-repeat;mask:url(https://cdn.simpleicons.org/github) center/contain no-repeat"></span></a>
+        <a data-umami-event="contact-x" href="https://x.com/n9e6y" target="_blank" rel="noopener" aria-label="X"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.simpleicons.org/x) center/contain no-repeat;mask:url(https://cdn.simpleicons.org/x) center/contain no-repeat"></span></a>
+        <a data-umami-event="contact-kaggle" href="https://www.kaggle.com/nimayavari" target="_blank" rel="noopener" aria-label="Kaggle"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%203h3.2v7.2L14.6%203h4.1l-7%208.1L19%2021h-4.1l-5.4-7.3-1.3%201.5V21H5z%27%2F%3E%3C%2Fsvg%3E) center/contain no-repeat;mask:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%203h3.2v7.2L14.6%203h4.1l-7%208.1L19%2021h-4.1l-5.4-7.3-1.3%201.5V21H5z%27%2F%3E%3C%2Fsvg%3E) center/contain no-repeat"></span></a>
+        <a data-umami-event="contact-huggingface" href="https://huggingface.co/n9e6y" target="_blank" rel="noopener" aria-label="Hugging Face"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.simpleicons.org/huggingface) center/contain no-repeat;mask:url(https://cdn.simpleicons.org/huggingface) center/contain no-repeat"></span></a>
+      </span>
+    </div>
+  </div>
+  <footer class="site-foot">
+    <span class="sig"><span class="mono-mark" aria-hidden="true"><span>9</span><span>9</span></span>© 2026 Nima Yavari</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</section>
+<script src="/assets/katex/katex.min.js"></script>
+<script src="/assets/katex/auto-render.min.js"></script>
+<script>
+  // Typeset the LaTeX in the page: \( … \) inline, \[ … \] display. A formula KaTeX can't parse stays as its source.
+  renderMathInElement(document.querySelector('main'), {
+    delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+    throwOnError: false
+  });
+</script>
+<script src="/assets/charts.js"></script>
+<script src="/assets/brand.js"></script>
+</body>
+</html>
