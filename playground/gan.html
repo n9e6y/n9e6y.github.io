@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GAN Playground — Nima Yavari</title>
+<meta name="description" content="Train a tiny generative adversarial net in your browser and watch the paper's Figure 1 happen: step by step, or press Play." />
+<link rel="canonical" href="https://n9e6y.com/playground/gan.html" />
+<meta name="author" content="Nima Yavari" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Nima Yavari" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content="GAN Playground — Nima Yavari" />
+<meta property="og:description" content="Train a tiny generative adversarial net in your browser and watch the paper's Figure 1 happen: step by step, or press Play." />
+<meta property="og:url" content="https://n9e6y.com/playground/gan.html" />
+<meta property="og:image" content="https://n9e6y.com/assets/og/gan-playground.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="GAN Playground — Nima Yavari" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@n9e6y" />
+<meta name="twitter:creator" content="@n9e6y" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "GAN Playground",
+      "description": "Train a tiny generative adversarial net in your browser and watch the paper's Figure 1 happen: step by step, or press Play.",
+      "url": "https://n9e6y.com/playground/gan.html",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any (runs in the browser)",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "image": "https://n9e6y.com/assets/og/gan-playground.png",
+      "author": { "@type": "Person", "@id": "https://n9e6y.com/#person", "name": "Nima Yavari", "url": "https://n9e6y.com/" },
+      "isBasedOn": { "@type": "ScholarlyArticle", "name": "Generative Adversarial Nets", "url": "https://arxiv.org/abs/1406.2661" },
+      "subjectOf": { "@type": "BlogPosting", "headline": "Generative Adversarial Nets, Explained", "url": "https://n9e6y.com/writing/generative-adversarial-nets.html" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://n9e6y.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Writing", "item": "https://n9e6y.com/blog.html" },
+        { "@type": "ListItem", "position": 3, "name": "Generative Adversarial Nets, Explained", "item": "https://n9e6y.com/writing/generative-adversarial-nets.html" },
+        { "@type": "ListItem", "position": 4, "name": "GAN Playground", "item": "https://n9e6y.com/playground/gan.html" }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('nima-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="/assets/brand.css" />
+<link rel="stylesheet" href="/assets/katex/katex.min.css" />
+<style>
+  .crumbs { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .crumbs a { color: var(--ink); text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  /* A compact head, so the playground starts on the first screen. */
+  .page-head { padding-top: clamp(32px, 5vw, 56px); }
+  .page-head .h1 { margin-top: 16px; font-size: clamp(40px, 5vw, 56px); letter-spacing: -0.04em; line-height: 1; }
+  .page-head .intro { margin-top: 12px; max-width: 62ch; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .katex { font-size: 1.06em; }
+
+  /* Layout A: the tour beside the stage. On phones: toolbar, figure, measures, tour, settings. */
+  .play { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); grid-template-areas: "tour bar" "tour fig" "tour tiles" "tour set"; grid-template-rows: auto auto auto 1fr; gap: 20px 48px; align-items: start; }
+  .tour { grid-area: tour; } .toolbar { grid-area: bar; } .stage { grid-area: fig; } .tiles { grid-area: tiles; } .settings { grid-area: set; }
+  @media (max-width: 900px) {
+    .play { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "fig" "tiles" "tour" "set"; grid-template-rows: none; gap: 18px; }
+    .toolbar { position: sticky; top: 65px; z-index: 5; background: var(--paper); }
+  }
+
+  /* Tour: a progress bar, then the chapters as a list; the current one opens in place. */
+  .tour-top { display: flex; justify-content: space-between; gap: 12px; }
+  .progress { margin-top: 12px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+  .progress span { height: 3px; border-radius: 2px; background: var(--line2); transition: background .3s; }
+  .progress span.on { background: var(--ink); }
+  .chapters { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+  .chapters > li { border-bottom: 1px solid var(--line); }
+  .ch-row { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); display: flex; align-items: center; gap: 10px; font: 15px/1.3 'Geist', system-ui, sans-serif; text-align: left; cursor: pointer; }
+  .ch-row:hover span:last-child { text-decoration: underline; text-underline-offset: 4px; }
+  .ch-row .mk { flex: none; width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .ch-row .mk i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--g4); }
+  .done .ch-row { color: var(--muted); }
+  .cur .ch-row { padding-top: 14px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; cursor: default; }
+  .cur .ch-row:hover span:last-child { text-decoration: none; }
+  .cur .ch-row .mk i { border: 0; background: var(--ink); }
+  .ch-body { padding: 4px 0 18px; }
+  .ch-body p { margin: 10px 0 0; font-size: 15px; line-height: 1.6; text-wrap: pretty; }
+  .ch-body .katex-display { margin: 12px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .ch-try { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ch-note { margin-top: 12px; font: 12px/1.5 var(--mono); color: var(--muted); }
+  .ch-note b { color: var(--ink); font-weight: 500; }
+  .ch-next { margin-top: 16px; }
+
+  .act { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--paper); font: 500 14px/1.2 'Geist', system-ui, sans-serif; cursor: pointer; transition: background .2s, opacity .2s; }
+  .act.outline { background: transparent; color: var(--ink); }
+  .act.outline:hover { background: var(--line); }
+  .act.small { min-height: 36px; font-size: 13px; }
+  .act:disabled { opacity: .4; cursor: default; }
+
+  /* Toolbar: the one place to run it. */
+  .toolbar { padding: 10px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  #play-btn { min-width: 96px; }
+  /* Counters sit on the figure's label line, so the toolbar stays one row. */
+  .status, #status { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; font-variant-numeric: tabular-nums; }
+  #status b { color: var(--ink); font-weight: 500; }
+  .speed { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .speed .eyebrow { font-size: 11px; margin-right: 2px; }
+  .chip.sm { min-height: 32px; padding: 4px 12px; font-size: 12px; }
+
+  /* The figure: the paper's Figure 1, drawn live. */
+  .stage .eyebrow { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 8px; }
+  .canvas-box { position: relative; }
+  #fig { display: block; width: 100%; height: 360px; touch-action: manipulation; }
+  @media (max-width: 720px) { #fig { height: 280px; } }
+  .phase { position: absolute; top: 4px; right: 0; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .phase.on { opacity: 1; }
+  .legend { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--muted); }
+  .legend > span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend > span > span { display: inline; }
+
+  /* Measures: three tiles with a sparkline each. */
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tile { min-width: 0; padding: 12px 14px; border: 1px solid var(--line2); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .tile .eyebrow { font-size: 11px; }
+  .tile .short, .speed2 { display: none; }
+  .tile .val { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .tile canvas { display: block; width: 100%; height: 40px; }
+  .tile .cap { font-size: 12px; line-height: 1.4; color: var(--muted); }
+  /* Phones: the pinned toolbar keeps only Play, Step and Reset; Speed moves into Settings; tiles get short labels. */
+  @media (max-width: 560px) { .toolbar .speed { display: none; } .speed2 { display: block; } .tile .long { display: none; } .tile .short { display: inline; } .tiles { gap: 8px; } .tile { padding: 8px; } .tile .val { font-size: 18px; } .tile .cap { display: none; } .tile canvas { height: 28px; } }
+
+  /* Settings: everything you can change, in one group. */
+  .settings { padding-top: 16px; border-top: 1px solid var(--line2); }
+  .settings > .eyebrow { color: var(--ink); }
+  .set-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 18px 24px; }
+  .set-grid .eyebrow { display: block; margin-bottom: 8px; font-size: 11px; }
+  .set-grid .row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .about-it { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line2); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px 48px; }
+  .about-it p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
+  .about-it b { color: var(--ink); font-weight: 600; }
+  .about-it a { color: var(--ink); }
+  noscript p { margin-top: 24px; font-size: 17px; }
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="0dd999d5-f85f-4412-ba89-895b9a661430" data-domains="n9e6y.com"></script>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <a href="/" class="brand" aria-label="n9e6y — home"><span class="ney">n<span class="ney-x"><span>9</span></span>e<span class="ney-x"><span>6</span></span>y</span></a>
+    <nav aria-label="Main">
+      <span class="nav-links" id="nav-links">
+        <a href="/works.html">Work</a>
+        <a href="/blog.html">Writing</a>
+        <a href="/about.html">About</a>
+      </span>
+      <button data-umami-event="theme-toggle" id="theme-toggle" aria-label="Toggle theme"><span class="half"></span><span class="label">Dark</span></button>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head" data-reveal>
+      <div class="eyebrow crumbs"><a data-umami-event="gan-post" href="/writing/generative-adversarial-nets.html">← Generative Adversarial Nets, Explained</a><span>Trains in your browser</span></div>
+      <h1 class="h1">GAN Playground</h1>
+      <p class="intro">A tiny generative adversarial net learns a one-dimensional distribution while you watch. It's the paper's Figure 1, trained for real: walk through it step by step, or press Play.</p>
+    </div>
+
+    <noscript><p>The playground needs JavaScript: the networks are trained in your browser.</p></noscript>
+
+    <div class="play">
+      <aside class="tour" aria-label="Tour">
+        <div class="tour-top"><span class="eyebrow">Tour</span><span class="eyebrow" id="tour-cur"></span></div>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+        <ol class="chapters" id="chapters"></ol>
+      </aside>
+
+      <div class="toolbar" role="group" aria-label="Run">
+        <button type="button" class="act" id="play-btn" data-umami-event="gan-play">Play</button>
+        <button type="button" class="act outline" id="step-btn" data-umami-event="gan-step">Step</button>
+        <button type="button" class="act outline" id="reset-btn" data-umami-event="gan-reset">Reset</button>
+        <div class="speed" role="group" aria-label="Speed"><span class="eyebrow">Speed</span><span id="ctl-speed" style="display:contents"></span></div>
+      </div>
+
+      <figure class="stage" style="margin:0">
+        <div class="eyebrow"><span>Figure · Training, live</span><span class="status"><span id="data-name">One bump</span><span id="status"></span></span></div>
+        <div class="canvas-box">
+          <canvas id="fig" role="img" aria-label="The data distribution as dots, the generator's distribution as a solid curve, the discriminator as a dashed curve, and arrows from noise z to generated x."></canvas>
+          <span class="phase" id="phase"></span>
+        </div>
+        <figcaption class="legend" aria-hidden="true">
+          <span><svg width="22" height="8"><circle cx="5" cy="4" r="1.7" style="fill:var(--ink)"/><circle cx="11" cy="4" r="1.7" style="fill:var(--ink)"/><circle cx="17" cy="4" r="1.7" style="fill:var(--ink)"/></svg><span>\(p_{\text{data}}\), the data</span></span>
+          <span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" style="stroke:var(--ink); stroke-width:2"/></svg><span>\(p_g\), the generator</span></span>
+          <span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" style="stroke:var(--muted); stroke-width:1.5; stroke-dasharray:4 3"/></svg><span>\(D(x)\)</span></span>
+          <span id="leg-dstar"><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" style="stroke:var(--g5); stroke-width:1.5; stroke-dasharray:1 3; stroke-linecap:round"/></svg><span>\(D^*(x)\), the best possible \(D\)</span></span>
+          <span><svg width="22" height="8"><line x1="1" y1="7" x2="18" y2="2" style="stroke:var(--g4)"/><path d="M21,1 L16,0.5 L17.5,4.5 Z" style="fill:var(--g4)"/></svg><span>\(x = G(z)\)</span></span>
+        </figcaption>
+      </figure>
+
+      <div class="tiles">
+        <div class="tile"><span class="eyebrow"><span class="long">Jensen–Shannon</span><span class="short">JSD</span></span><span class="val" id="val-jsd">–</span><canvas id="sp-jsd" aria-hidden="true"></canvas><span class="cap">Falls to 0 when \(p_g\) matches the data.</span></div>
+        <div class="tile"><span class="eyebrow"><span class="long">Value V(D, G)</span><span class="short">V(D, G)</span></span><span class="val" id="val-v">–</span><canvas id="sp-v" aria-hidden="true"></canvas><span class="cap">Settles at \(-\log 4\), the dashed line.</span></div>
+        <div class="tile"><span class="eyebrow"><span class="long">Signal to G</span><span class="short">Signal</span></span><span class="val" id="val-sig">–</span><canvas id="sp-sig" aria-hidden="true"></canvas><span class="cap">How much harder \(-\log D\) pushes than \(\log(1 - D)\). Solid and dashed, log scale.</span></div>
+      </div>
+
+      <div class="settings">
+        <span class="eyebrow">Settings</span>
+        <div class="set-grid">
+          <div><span class="eyebrow">Data</span><div class="row" role="group" aria-label="Data" id="ctl-data"></div></div>
+          <div><span class="eyebrow">Generator's loss</span><div class="row" role="group" aria-label="Generator's loss" id="ctl-loss"></div></div>
+          <div><span class="eyebrow">Steps on D per step on G (k)</span><div class="row" role="group" aria-label="Steps on D per step on G" id="ctl-k"></div></div>
+          <div class="speed2"><span class="eyebrow">Speed</span><div class="row" role="group" aria-label="Speed" id="ctl-speed2"></div></div>
+          <div><span class="eyebrow">Show</span><div class="row" role="group" aria-label="Show" id="ctl-show"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-it">
+      <p><b>What's running.</b> Two small networks, each with one hidden layer of tanh units: \(G\) with 16, \(D\) with 24. They're trained with minibatches of 64 and the Adam optimizer, following the paper's Algorithm 1. The noise \(z\) is uniform between \(-1\) and \(1\).</p>
+      <p><b>What's measured.</b> \(p_g\) is estimated from 2,000 samples of \(G\) with a narrow Gaussian kernel; \(V(D,G)\) and the Jensen–Shannon divergence are computed on a grid of 161 points; the signal is the average size of the gradient each loss sends back to \(G\)'s samples.</p>
+      <p><b>Runs differ.</b> Every reset starts from new random weights, so two runs with the same settings can end differently. The theory is about the ideal case; the <a data-umami-event="gan-post" href="/writing/generative-adversarial-nets.html#converge">post explains why</a> practice doesn't always follow.</p>
+    </div>
+  </div>
+</main>
+
+<section id="contact" class="contact compact">
+  <div class="inner">
+    <div><div class="eyebrow">Contact</div><h2 class="h2">Let's talk<span class="signal">.</span></h2></div>
+    <div class="reach">
+      <span class="profiles">
+        <a data-umami-event="contact-email" href="mailto:n9e6y@outlook.com" aria-label="Email" data-tip="n9e6y@outlook.com"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.simpleicons.org/gmail) center/contain no-repeat;mask:url(https://cdn.simpleicons.org/gmail) center/contain no-repeat"></span></a>
+        <!-- <a data-umami-event="contact-linkedin" href="https://www.linkedin.com/in/nimayavari" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-plain.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-plain.svg) center/contain no-repeat"></span></a> -->
+        <a data-umami-event="contact-github" href="https://github.com/n9e6y" target="_blank" rel="noopener" aria-label="GitHub"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.simpleicons.org/github) center/contain no-repeat;mask:url(https://cdn.simpleicons.org/github) center/contain no-repeat"></span></a>
+        <a data-umami-event="contact-x" href="https://x.com/n9e6y" target="_blank" rel="noopener" aria-label="X"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.simpleicons.org/x) center/contain no-repeat;mask:url(https://cdn.simpleicons.org/x) center/contain no-repeat"></span></a>
+        <a data-umami-event="contact-kaggle" href="https://www.kaggle.com/nimayavari" target="_blank" rel="noopener" aria-label="Kaggle"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%203h3.2v7.2L14.6%203h4.1l-7%208.1L19%2021h-4.1l-5.4-7.3-1.3%201.5V21H5z%27%2F%3E%3C%2Fsvg%3E) center/contain no-repeat;mask:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M5%203h3.2v7.2L14.6%203h4.1l-7%208.1L19%2021h-4.1l-5.4-7.3-1.3%201.5V21H5z%27%2F%3E%3C%2Fsvg%3E) center/contain no-repeat"></span></a>
+        <a data-umami-event="contact-huggingface" href="https://huggingface.co/n9e6y" target="_blank" rel="noopener" aria-label="Hugging Face"><span class="glyph" aria-hidden="true" style="-webkit-mask:url(https://cdn.simpleicons.org/huggingface) center/contain no-repeat;mask:url(https://cdn.simpleicons.org/huggingface) center/contain no-repeat"></span></a>
+      </span>
+    </div>
+  </div>
+  <footer class="site-foot">
+    <span class="sig"><span class="mono-mark" aria-hidden="true"><span>9</span><span>9</span></span>© 2026 Nima Yavari</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</section>
+<script src="/assets/katex/katex.min.js"></script>
+<script src="/assets/katex/auto-render.min.js"></script>
+<script src="/playground/gan-engine.js"></script>
+<script src="/playground/gan.js"></script>
+<script src="/assets/brand.js"></script>
+</body>
+</html>

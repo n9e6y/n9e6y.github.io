@@ -31,6 +31,10 @@ Every page is static HTML. Charts on the site are drawn from HTML data tables in
 - [A week of building an agent that tests websites](https://n9e6y.com/writing/building-test-badger.html) (24 Oct 2026): notes from a hackathon week, what went wrong and what he'd do differently.
 - [Turning the Dehkhoda Dictionary into Structured Data](https://n9e6y.com/writing/dehkhoda-dictionary.html) (16 Oct 2026): the Persian Dehkhoda Dictionary as an open, structured dataset on Hugging Face and Kaggle.
 
+## Playgrounds
+
+- [GAN Playground](https://n9e6y.com/playground/gan.html): a small generative adversarial net (one-hidden-layer generator and discriminator, Adam, the paper's Algorithm 1) that trains on one-dimensional data in the browser. It draws the paper's Figure 1 live, charts the Jensen–Shannon divergence, V(D, G) against −log 4 and the gradient each generator loss sends, and has a guided tour: the data, the generator, the discriminator and its optimum D*, the generator's move, alternating training, the saturation fix, and mode collapse (the "Helvetica scenario"). Companion to the GAN post.
+
 ## Contact
 
 - Email: n9e6y@outlook.com

@@ -186,6 +186,12 @@
   .js .fig .train > div:nth-child(3) { transition-delay: .9s; }
   .js .fig .train > div:nth-child(4) { transition-delay: 1.35s; }
 
+  /* Play buttons to the playground. */
+  .prose .play-link { margin-top: 20px; }
+  .play-link .btn { min-height: 44px; text-decoration: none; }
+  .play-link .btn svg { transition: transform .35s var(--ease); }
+  .play-link .btn:hover svg { transform: translateX(3px); }
+
   .closing { margin: 40px 0 0; max-width: 680px; padding-top: 24px; border-top: 1px solid var(--ink); font-size: clamp(22px, 2.4vw, 28px); line-height: 1.35; letter-spacing: -0.02em; text-wrap: pretty; }
   .post-foot { margin-top: 96px; max-width: 760px; padding-top: 16px; border-top: 1px solid var(--line2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-family: var(--mono); font-size: 12px; }
   .post-foot a { text-decoration: none; }
@@ -250,6 +256,8 @@
           <p style="margin-top:0">This month I presented <a data-umami-event="paper-arxiv" href="https://arxiv.org/abs/1406.2661" target="_blank" rel="noopener"><i>Generative Adversarial Nets</i></a> for a class. The paper is by Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville and Yoshua Bengio, from the Université de Montréal, and appeared at NIPS 2014.</p>
           <p>The idea fits in one sentence: instead of computing the probability of the data directly, train two neural networks against each other, one that makes fake data and one that tries to tell it from the real thing.</p>
           <p>This post follows my slides in the same order, with a little more room for the math. The equations are the paper's. Where I add a step of my own to get from one line to the next, I say so.</p>
+          <p>If you'd rather poke at it than read about it, there's a GAN playground where a tiny GAN trains in your browser and you can step through these same ideas.</p>
+          <p class="play-link"><a class="btn" data-umami-event="writing-see-playground" href="/playground/gan.html"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1 L11 6 L2 11 Z" fill="currentColor"/></svg>Open the playground</a></p>
         </div>
 
         <section id="real" style="margin-top:96px">
@@ -439,7 +447,9 @@
           </figure>
 
           <div class="prose"><p>The arrows are worth watching. In the first two panels they gather the evenly spread noise into the bump on the right, where \(p_g\) is. After the update to \(G\) they gather further left, toward the data, and at the end they bunch up under the data's peak. Neither player can improve, so \(D\) says \(\tfrac{1}{2}\) everywhere.</p>
-          <p>So each round of training has two steps: first improve \(D\), then improve \(G\) from \(D\)'s feedback.</p></div>
+          <p>So each round of training has two steps: first improve \(D\), then improve \(G\) from \(D\)'s feedback.</p>
+          <p>To watch it happen for real, open the playground. It trains the two networks live and draws them just like this figure.</p>
+          <p class="play-link"><a class="btn outline" data-umami-event="writing-see-playground" href="/playground/gan.html"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1 L11 6 L2 11 Z" fill="currentColor"/></svg>Watch it train</a></p></div>
         </section>
 
         <section id="converge">
