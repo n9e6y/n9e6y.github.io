@@ -18,6 +18,7 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Generative Adversarial Nets, Explained — Nima Yavari" />
 <meta property="article:published_time" content="2026-12-22" />
+<meta property="article:modified_time" content="2026-12-23" />
 <meta property="article:author" content="https://n9e6y.com/about.html" />
 <meta property="article:tag" content="Paper notes" />
 <meta property="article:tag" content="Generative models" />
@@ -37,7 +38,7 @@
       "keywords": ["Paper notes", "Generative models"],
       "author": { "@type": "Person", "@id": "https://n9e6y.com/#person", "name": "Nima Yavari", "url": "https://n9e6y.com/" },
       "mainEntityOfPage": "https://n9e6y.com/writing/generative-adversarial-nets.html",
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-23",
       "inLanguage": "en",
       "image": "https://n9e6y.com/assets/og/generative-adversarial-nets.png",
       "publisher": { "@type": "Person", "@id": "https://n9e6y.com/#person", "name": "Nima Yavari", "url": "https://n9e6y.com/" },
@@ -221,7 +222,7 @@
 <main class="page">
   <div class="wrap">
     <header class="art-head" style="padding-top:clamp(48px,8vw,96px)" data-reveal>
-      <div class="eyebrow"><a href="/blog.html">← Writing</a><span class="tag">Paper notes</span><span class="tag">Generative models</span><span>22 Dec 2026</span><span>11 min read</span></div>
+      <div class="eyebrow"><a href="/blog.html">← Writing</a><span class="tag">Paper notes</span><span class="tag">Generative models</span><span>22 Dec 2026</span><span>14 min read</span></div>
       <h1>Generative Adversarial Nets, Explained</h1>
       <p class="deck">A walk through the 2014 paper by Goodfellow et al., in the order of my class presentation: the game, why its only equilibrium is the data itself, and how it's trained.</p>
       <hr class="rule" />
@@ -247,6 +248,7 @@
       <article>
         <div class="prose">
           <p style="margin-top:0">This month I presented <a data-umami-event="paper-arxiv" href="https://arxiv.org/abs/1406.2661" target="_blank" rel="noopener"><i>Generative Adversarial Nets</i></a> for a class. The paper is by Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville and Yoshua Bengio, from the Université de Montréal, and appeared at NIPS 2014.</p>
+          <p>The idea fits in one sentence: instead of computing the probability of the data directly, train two neural networks against each other, one that makes fake data and one that tries to tell it from the real thing.</p>
           <p>This post follows my slides in the same order, with a little more room for the math. The equations are the paper's. Where I add a step of my own to get from one line to the next, I say so.</p>
         </div>
 
@@ -266,12 +268,13 @@
             <figcaption><span>Goodfellow et al. (2014), Figure 2. Each real image is the training example nearest to the generated sample beside it.</span></figcaption>
           </figure>
 
-          <div class="prose"><p>The real column isn't chosen at random. Each real image is the closest training example to the generated sample next to it. If the model had only memorised its training set, the two would look the same. They don't, so the model has learned something about what digits and faces look like rather than copying them.</p></div>
+          <div class="prose"><p>The real column isn't chosen at random. Each real image is the closest training example to the generated sample next to it. If the model had only memorised its training set, the two would look the same. They don't, so the model has learned something about what digits and faces look like rather than copying them. The generated samples are also fair random draws from the model, not the best ones picked by hand.</p></div>
         </section>
 
         <section id="hard">
           <h2 class="h2">Why generative models were hard</h2>
-          <div class="prose"><p>The paper starts from a broad goal: deep learning should represent probability distributions over the kinds of data we care about, such as natural images, speech audio and natural-language symbols. In 2014 the two halves of that goal were in very different places.</p></div>
+          <div class="prose"><p>The paper starts from a broad goal: deep learning should represent probability distributions over the kinds of data we care about, such as natural images, speech audio and natural-language symbols. In 2014 the two halves of that goal were in very different places.</p>
+          <p>A discriminative model takes an input and predicts its label: it looks at an image and says cat or dog. In probability terms it learns \(p(y \mid \boldsymbol{x})\), the label given the input. A generative model has to learn \(p(\boldsymbol{x})\), the distribution of the data itself, so that it can produce new examples. That is harder, because the model has to reproduce all the structure and variety of the real data.</p></div>
 
           <div class="vs">
             <div>
@@ -300,6 +303,10 @@
             <li><span><b>Generative stochastic networks</b><span>Need a Markov chain to draw samples.</span></span></li>
           </ul>
 
+          <div class="prose"><p>The first row is the one worth slowing down for. An undirected model like an RBM gives every possible state a score, and to turn scores into probabilities it divides by their sum over all states, the partition function. In my notation:</p></div>
+          <div class="eq">\[p(\boldsymbol{x}) = \frac{\tilde{p}(\boldsymbol{x})}{Z}, \qquad Z = \sum_{\boldsymbol{x}} \tilde{p}(\boldsymbol{x})\]</div>
+          <div class="prose"><p>The number of states grows exponentially with the number of variables, so \(Z\) can't be computed directly. The usual workaround is Markov chain Monte Carlo, which estimates it by wandering from state to state. But the chain can take a very long time to move between the regions where the probability lives, a problem called slow mixing.</p></div>
+
           <p class="result"><b>The goal:</b> train with backprop only, and sample with forward propagation only.</p>
         </section>
 
@@ -311,18 +318,19 @@
             <li><span><b>Discriminative model \(D\)</b><span>The police. It tries to detect the counterfeit currency.</span></span></li>
           </ul>
           <div class="prose">
-            <p>Competition drives both to get better, until the counterfeits can't be told apart from the genuine articles.</p>
+            <p>Competition drives both to get better. The better the police get, the better the forgeries have to be; the better the forgeries, the harder the police's job. Ideally this goes on until the counterfeits can't be told apart from the genuine articles.</p>
             <p>The paper studies the special case it calls <i>adversarial nets</i>, where \(G\) and \(D\) are both multilayer perceptrons. Then both can be trained with backpropagation and dropout alone, and sampling from \(G\) is a single forward pass: no approximate inference and no Markov chains. That is exactly the goal from the previous section.</p>
           </div>
+          <p class="result">The key move: instead of computing the probability of an image, the paper turns the problem into classification, deciding whether a sample is real or fake. <b>That is exactly what neural networks were already good at.</b></p>
         </section>
 
         <section id="setup">
           <h2 class="h2">The setup</h2>
           <div class="prose"><p>Three pieces make the game concrete:</p></div>
           <ul class="ledger pairs">
-            <li><span><b>Noise prior</b><span>\(\boldsymbol{z} \sim p_{\boldsymbol{z}}(\boldsymbol{z})\), a prior on input noise variables.</span></span></li>
+            <li><span><b>Noise prior</b><span>\(\boldsymbol{z} \sim p_{\boldsymbol{z}}(\boldsymbol{z})\), a prior on input noise variables. It is the source of all the randomness in the output: a different \(\boldsymbol{z}\), a different sample.</span></span></li>
             <li><span><b>Generator</b><span>\(G(\boldsymbol{z}; \theta_g)\), a differentiable multilayer perceptron that maps noise to data space. Its samples define a distribution \(p_g\).</span></span></li>
-            <li><span><b>Discriminator</b><span>\(D(\boldsymbol{x}; \theta_d)\), a multilayer perceptron that outputs a single scalar: the probability that \(\boldsymbol{x}\) came from the data rather than from \(p_g\).</span></span></li>
+            <li><span><b>Discriminator</b><span>\(D(\boldsymbol{x}; \theta_d)\), a multilayer perceptron that outputs a single scalar: the probability that \(\boldsymbol{x}\) came from the data rather than from \(p_g\). Close to 1 means it thinks the input is real; close to 0, fake.</span></span></li>
           </ul>
 
           <figure class="fig">
@@ -370,6 +378,7 @@
 
           <div class="prose">
             <p>\(G\) only appears in the second term, so the first term is entirely \(D\)'s business. And \(D\)'s whole objective is a familiar one: it's the log-likelihood for estimating the conditional probability \(P(Y = y \mid \boldsymbol{x})\), where \(Y\) says whether \(\boldsymbol{x}\) came from the data (\(y = 1\)) or from \(p_g\) (\(y = 0\)). In other words, \(D\) is an ordinary binary classifier. The game is in how \(G\) uses it.</p>
+            <p>Notice what the generator never gets: a target. Nobody tells it what each pixel should be. All it receives is feedback on how real its samples look to \(D\), and it uses that feedback to reshape the whole distribution of its outputs.</p>
           </div>
         </section>
 
@@ -379,17 +388,17 @@
           <div class="eq">\[\begin{aligned} V(G, D) &amp;= \int_{\boldsymbol{x}} p_{\text{data}}(\boldsymbol{x}) \log\big(D(\boldsymbol{x})\big)\, dx + \int_{\boldsymbol{z}} p_{\boldsymbol{z}}(\boldsymbol{z}) \log\big(1 - D(g(\boldsymbol{z}))\big)\, dz \\ &amp;= \int_{\boldsymbol{x}} p_{\text{data}}(\boldsymbol{x}) \log\big(D(\boldsymbol{x})\big) + p_g(\boldsymbol{x}) \log\big(1 - D(\boldsymbol{x})\big)\, dx \end{aligned}\]</div>
           <div class="prose">
             <p>The second line works because \(G(\boldsymbol{z})\) with \(\boldsymbol{z} \sim p_{\boldsymbol{z}}\) is, by definition, a sample from \(p_g\). So averaging over noise is the same as averaging over \(p_g\).</p>
-            <p>Now \(D\) can choose its value at every \(\boldsymbol{x}\) separately, so maximize the integrand pointwise. For any \((a, b) \in \mathbb{R}^2 \setminus \{0, 0\}\), the function</p>
+            <p>This is the non-parametric view: assume \(D\) has enough capacity to be any function at all. Then it can choose its value at every \(\boldsymbol{x}\) separately, so maximize the integrand pointwise. For any \((a, b) \in \mathbb{R}^2 \setminus \{0, 0\}\), the function</p>
           </div>
           <div class="eq">\[y \;\mapsto\; a \log(y) + b \log(1 - y)\]</div>
           <div class="prose"><p>achieves its maximum in \([0, 1]\) at \(\frac{a}{a + b}\). (The step I added: its derivative \(\frac{a}{y} - \frac{b}{1 - y}\) is zero at \(y = \frac{a}{a+b}\), and the second derivative \(-\frac{a}{y^2} - \frac{b}{(1-y)^2}\) is negative, so that point is a maximum.) With \(a = p_{\text{data}}(\boldsymbol{x})\) and \(b = p_g(\boldsymbol{x})\):</p></div>
           <div class="eq boxed">\[D^*_G(\boldsymbol{x}) = \frac{p_{\text{data}}(\boldsymbol{x})}{p_{\text{data}}(\boldsymbol{x}) + p_g(\boldsymbol{x})}\]</div>
-          <div class="prose"><p>The best discriminator is just the share of the density at \(\boldsymbol{x}\) that belongs to the data. Where only data lives it says 1, where only generated samples live it says 0, and where the two densities are equal it says \(\tfrac{1}{2}\). The second panel of the training figure below draws exactly this curve.</p></div>
+          <div class="prose"><p>The best discriminator is just the share of the density at \(\boldsymbol{x}\) that belongs to the data. Where only data lives it says 1, where only generated samples live it says 0, and where the two densities are equal it says \(\tfrac{1}{2}\). Put plainly: to make the best call at any point, \(D\) only has to weigh how much real data lives there against how much generated data does. The second panel of the training figure below draws exactly this curve.</p></div>
         </section>
 
         <section id="optimum">
           <h2 class="h2">The global optimum</h2>
-          <div class="prose"><p>Now let \(D\) always play its best answer and look at what's left for \(G\). Theorem 1 calls this the virtual training criterion \(C(G)\). Plug in \(D^*_G\):</p></div>
+          <div class="prose"><p>Now let \(D\) always play its best answer and look at what's left for \(G\). Theorem 1 calls this the virtual training criterion \(C(G)\): it measures the generator against the best possible discriminator. Plug in \(D^*_G\):</p></div>
           <div class="eq">\[\begin{aligned} C(G) &amp;= \max_D V(G, D) \\ &amp;= \mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}}\big[\log D^*_G(\boldsymbol{x})\big] + \mathbb{E}_{\boldsymbol{z} \sim p_{\boldsymbol{z}}}\big[\log\big(1 - D^*_G(G(\boldsymbol{z}))\big)\big] \\ &amp;= \mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}}\big[\log D^*_G(\boldsymbol{x})\big] + \mathbb{E}_{\boldsymbol{x} \sim p_g}\big[\log\big(1 - D^*_G(\boldsymbol{x})\big)\big] \\ &amp;= \mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}}\left[\log \frac{p_{\text{data}}(\boldsymbol{x})}{p_{\text{data}}(\boldsymbol{x}) + p_g(\boldsymbol{x})}\right] + \mathbb{E}_{\boldsymbol{x} \sim p_g}\left[\log \frac{p_g(\boldsymbol{x})}{p_{\text{data}}(\boldsymbol{x}) + p_g(\boldsymbol{x})}\right] \end{aligned}\]</div>
           <div class="prose">
             <p>First, a guess. If \(p_g = p_{\text{data}}\), then \(D^*_G = \tfrac{1}{2}\) everywhere and</p>
@@ -400,7 +409,7 @@
           <div class="prose"><p>Those two terms together are twice the Jensen–Shannon divergence between the model's distribution and the data:</p></div>
           <div class="eq">\[C(G) = -\log(4) + 2 \cdot JSD\big(p_{\text{data}} \,\|\, p_g\big)\]</div>
           <p class="result">\(JSD \ge 0\), and it is \(0\) only when the two distributions are equal. <b>So the global minimum \(C^* = -\log(4)\) is reached only at \(p_g = p_{\text{data}}\), where \(D^*_G = \tfrac{1}{2}\).</b></p>
-          <div class="prose"><p>The only equilibrium is the data itself. The game was defined with nothing but a classifier and a sampler, yet with a perfect discriminator it becomes the minimization of a proper divergence between two distributions, without ever writing \(p_g\) down.</p></div>
+          <div class="prose"><p>The only equilibrium is the data itself. The game was defined with nothing but a classifier and a sampler, yet with a perfect discriminator it becomes the minimization of a proper divergence between two distributions, without ever writing \(p_g\) down. And at that point the best discriminator can do no better than a coin flip.</p></div>
         </section>
 
         <section id="pictured">
@@ -429,7 +438,8 @@
             <figcaption><span>Redrawn from Goodfellow et al. (2014), Figure 1: \(p_{\text{data}}\) and \(p_g\) are Gaussians, \(D\) in the middle panels is computed from them.</span></figcaption>
           </figure>
 
-          <div class="prose"><p>The arrows are worth watching. In the first two panels they gather the evenly spread noise into the bump on the right, where \(p_g\) is. After the update to \(G\) they gather further left, toward the data, and at the end they bunch up under the data's peak. Neither player can improve, so \(D\) says \(\tfrac{1}{2}\) everywhere.</p></div>
+          <div class="prose"><p>The arrows are worth watching. In the first two panels they gather the evenly spread noise into the bump on the right, where \(p_g\) is. After the update to \(G\) they gather further left, toward the data, and at the end they bunch up under the data's peak. Neither player can improve, so \(D\) says \(\tfrac{1}{2}\) everywhere.</p>
+          <p>So each round of training has two steps: first improve \(D\), then improve \(G\) from \(D\)'s feedback.</p></div>
         </section>
 
         <section id="converge">
@@ -440,8 +450,9 @@
           <div class="eq">\[\mathbb{E}_{\boldsymbol{x} \sim p_{\text{data}}}\big[\log D^*_G(\boldsymbol{x})\big] + \mathbb{E}_{\boldsymbol{x} \sim p_g}\big[\log\big(1 - D^*_G(\boldsymbol{x})\big)\big],\]</div>
           <div class="prose">
             <p>then \(p_g\) converges to \(p_{\text{data}}\). The reason is convexity: \(V\) is convex in \(p_g\), and the subderivatives of a supremum of convex functions include the derivative of the function at the point where the maximum is attained. So gradient descent on \(p_g\), with the best \(D\) plugged in, is descent on a convex function whose only optimum is \(p_{\text{data}}\) (Theorem 1), and with small enough updates it gets there.</p>
-            <p>In practice none of this holds exactly. We optimize the parameters \(\theta_g\), not \(p_g\) itself, and a multilayer perceptron introduces multiple critical points in parameter space. The authors are plain about it: there's no theoretical guarantee here, but the excellent performance of multilayer perceptrons in practice suggests they are a reasonable model to use.</p>
+            <p>In practice none of this holds exactly. We optimize the parameters \(\theta_g\), not \(p_g\) itself, and in the space of network weights the problem is no longer convex: a multilayer perceptron brings many critical points, including saddle points and local minima. In the real algorithm \(D\) isn't fully optimized at every step either. The authors are plain about it: there's no theoretical guarantee here, but the excellent performance of multilayer perceptrons in practice suggests they are a reasonable model to use.</p>
           </div>
+          <p class="result">Convergence is proved in the space of distributions; <b>training happens in the space of network weights.</b> It helps to keep the two apart.</p>
         </section>
 
         <section id="algorithm">
@@ -469,7 +480,7 @@
 
           <div class="prose">
             <p><b>Why alternate?</b> The theory above assumes \(D\) is optimal at every step, but optimizing \(D\) to completion inside the loop is far too expensive, and on a finite dataset it would overfit. Taking \(k\) steps on \(D\) for every step on \(G\) keeps \(D\) near its optimum, as long as \(G\) changes slowly enough.</p>
-            <p><b>The practical fix.</b> Early in learning, \(G\) is poor and \(D\) can reject its samples with high confidence. Then \(\log\big(1 - D(G(\boldsymbol{z}))\big)\) saturates: it's almost flat, and \(G\) gets almost no gradient. So instead of minimizing that, the paper trains \(G\) to maximize \(\log D(G(\boldsymbol{z}))\). It has the same fixed point, but much stronger gradients early on.</p>
+            <p><b>The practical fix.</b> Early in learning, \(G\) is poor and \(D\) can reject its samples with high confidence. Then \(\log\big(1 - D(G(\boldsymbol{z}))\big)\) saturates: it's almost flat, and \(G\) gets almost no gradient. So instead of minimizing that, the paper trains \(G\) to maximize \(\log D(G(\boldsymbol{z}))\). Put simply, instead of trying not to be caught, the generator tries to be believed. It has the same fixed point, but much stronger gradients early on.</p>
             <p>Here is why, in a step of my own. Say \(D\) ends in a sigmoid, \(D = \sigma(a)\) for a logit \(a\). The two objectives have gradients</p>
           </div>
           <div class="eq">\[\frac{\partial}{\partial a} \log\big(1 - \sigma(a)\big) = -\sigma(a), \qquad \frac{\partial}{\partial a} \log \sigma(a) = 1 - \sigma(a).\]</div>
@@ -483,7 +494,7 @@
           <figure class="fig tbl-fig">
             <div class="fig-head">
               <div class="eyebrow"><span>Table · Log-likelihood estimates</span></div>
-              <h3 class="h3">Best on MNIST, second on TFD.</h3>
+              <h3 class="h3">Competitive on both datasets.</h3>
               <p>Parzen window-based log-likelihood estimates, higher is better.</p>
             </div>
             <div class="fig-body">
@@ -512,6 +523,7 @@
             </div>
             <figcaption><span>Goodfellow et al. (2014), Figure 3: digits obtained by linearly interpolating between coordinates in \(\boldsymbol{z}\) space of the full model.</span></figcaption>
           </figure>
+          <div class="prose"><p>The smooth change matters. It suggests the generator has learned a fairly continuous, meaningful map from the noise space to the image space: nearby points in \(\boldsymbol{z}\) give nearby images.</p></div>
         </section>
 
         <section id="tradeoffs">
@@ -523,7 +535,7 @@
               <h3>Disadvantages</h3>
               <ul>
                 <li>No explicit representation of \(p_g(\boldsymbol{x})\).</li>
-                <li>\(D\) must be well synchronized with \(G\). Train \(G\) too much without updating \(D\) and you get what the authors call the “Helvetica scenario”: \(G\) collapses many values of \(\boldsymbol{z}\) to the same \(\boldsymbol{x}\), losing diversity.</li>
+                <li>\(D\) must be well synchronized with \(G\). Train \(G\) too much without updating \(D\) and you get what the authors call the “Helvetica scenario”: \(G\) collapses many values of \(\boldsymbol{z}\) to the same \(\boldsymbol{x}\), losing diversity. Today this is usually called mode collapse.</li>
               </ul>
             </div>
             <div>
@@ -558,15 +570,16 @@
             </div>
             <figcaption><span>Goodfellow et al. (2014), Table 2. Ink = adversarial models.</span></figcaption>
           </figure>
+          <div class="prose"><p>In short: sampling is simple and the design is flexible, and the price is a training process that needs careful coordination and a likelihood you can't compute directly.</p></div>
         </section>
 
         <section id="next">
           <h2 class="h2">What comes next</h2>
           <div class="prose"><p>The paper closes with the extensions the authors proposed:</p></div>
           <ul class="ledger">
-            <li><span><b>A conditional model</b> \(p(\boldsymbol{x} \mid \boldsymbol{c})\), by adding \(\boldsymbol{c}\) as an input to both \(G\) and \(D\).</span></li>
-            <li><span><b>Learned approximate inference</b>: a network that predicts \(\boldsymbol{z}\) from \(\boldsymbol{x}\).</span></li>
-            <li><span><b>Modelling all conditionals</b> \(p(\boldsymbol{x}_S \mid \boldsymbol{x}_{\not S})\), where \(S\) is a subset of the indices of \(\boldsymbol{x}\), with a family of conditional models that share parameters.</span></li>
+            <li><span><b>A conditional model</b> \(p(\boldsymbol{x} \mid \boldsymbol{c})\), by adding \(\boldsymbol{c}\) as an input to both \(G\) and \(D\). Instead of a random digit, you could ask for a seven.</span></li>
+            <li><span><b>Learned approximate inference</b>: a network that estimates the noise vector \(\boldsymbol{z}\) behind a real or generated \(\boldsymbol{x}\).</span></li>
+            <li><span><b>Modelling all conditionals</b> \(p(\boldsymbol{x}_S \mid \boldsymbol{x}_{\not S})\), where \(S\) is a subset of the indices of \(\boldsymbol{x}\), with a family of conditional models that share parameters. For example, filling in a missing part of an image from the parts that remain.</span></li>
             <li><span><b>Semi-supervised learning</b> with features from \(D\), when labelled data is limited.</span></li>
             <li><span><b>Efficiency</b>: better ways to coordinate \(G\) and \(D\), and better distributions to sample \(\boldsymbol{z}\) from.</span></li>
           </ul>
